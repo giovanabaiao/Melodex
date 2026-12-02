@@ -1,7 +1,34 @@
 <h2>Mi Colección</h2>
 
-<!-- Aquí se añadirán los filtros y controles de ordenación. -->
-<div id="controles-coleccion" class="panel"></div>
+<div id="controles-coleccion" class="panel">
+  <label for="filtro-texto">Buscar</label>
+  <input type="text" id="filtro-texto" placeholder="Título o artista...">
+
+  <label for="filtro-genero">Género</label>
+  <select id="filtro-genero">
+    <option value="">Todos</option>
+  </select>
+
+  <label for="filtro-valoracion">Valoración mínima</label>
+  <select id="filtro-valoracion">
+    <option value="0">Cualquiera</option>
+    <option value="1">1 o más</option>
+    <option value="2">2 o más</option>
+    <option value="3">3 o más</option>
+    <option value="4">4 o más</option>
+    <option value="5">5</option>
+  </select>
+
+  <label for="orden-coleccion">Ordenar por</label>
+  <select id="orden-coleccion">
+    <option value="fecha-desc">Más recientes primero</option>
+    <option value="fecha-asc">Más antiguos primero</option>
+    <option value="titulo-asc">Título (A-Z)</option>
+    <option value="titulo-desc">Título (Z-A)</option>
+    <option value="valoracion-desc">Mejor valorados primero</option>
+    <option value="valoracion-asc">Peor valorados primero</option>
+  </select>
+</div>
 
 <!-- Distribuye la colección y el panel de detalle. -->
 <div class="coleccion-contenido">

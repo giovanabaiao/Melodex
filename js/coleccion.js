@@ -77,41 +77,10 @@ function alPulsarLista(evento){
 
 //ISSUE #9---------------------------------------------
 
-function crearControles(){
+// Los controles están declarados en templates/coleccion.html.
+// Aquí solo se conectan los eventos.
+function conectarControles(){
     const controles = document.getElementById('controles-coleccion');
-
-    //las opciones de género se rellenar aparte en actualizarGewneros()
-      controles.innerHTML = `
-    <label for="filtro-texto">Buscar</label>
-    <input type="text" id="filtro-texto" placeholder="Título o artista...">
-
-    <label for="filtro-genero">Género</label>
-    <select id="filtro-genero">
-      <option value="">Todos</option>
-    </select>
-
-    <label for="filtro-valoracion">Valoración mínima</label>
-    <select id="filtro-valoracion">
-      <option value="0">Cualquiera</option>
-      <option value="1">1 o más</option>
-      <option value="2">2 o más</option>
-      <option value="3">3 o más</option>
-      <option value="4">4 o más</option>
-      <option value="5">5</option>
-    </select>
-
-    <label for="orden-coleccion">Ordenar por</label>
-    <select id="orden-coleccion">
-      <option value="fecha-desc">Más recientes primero</option>
-      <option value="fecha-asc">Más antiguos primero</option>
-      <option value="titulo-asc">Título (A-Z)</option>
-      <option value="titulo-desc">Título (Z-A)</option>
-      <option value="valoracion-desc">Mejor valorados primero</option>
-      <option value="valoracion-asc">Peor valorados primero</option>
-    </select>
-
-    <button type="button" id="btn-sorprendeme">🎲 Sorpréndeme</button>
-  `;
 
     controles.addEventListener('input', actualizarVista);
     controles.addEventListener('change', actualizarVista);
@@ -194,14 +163,9 @@ function recargarColeccion(){
     actualizarVista();
 }
 
-//Dibujar filtros y orden y despues cargar los items y pintar la lista por primera vez
+//Conectar filtros y orden y despues cargar los items y pintar la lista por primera vez
 export function inicializarColeccion(){
-    crearControles();
-
-    // Al pulsar el botón, se elige y muestra una canción aleatoria de la colección.
-document
-    .getElementById('btn-sorprendeme')
-    .addEventListener('click', sorprender);
+    conectarControles();
 
     recargarColeccion();
 
@@ -210,57 +174,4 @@ document
 
     //Cada vez que se pulsa MI COLECCION en el menu, se vuelve a leer el localStorage
     document.querySelector('#menu-principal button[data-seccion="coleccion"]').addEventListener('click', recargarColeccion);
-}
-
-// EXTRA: selecciona una canción aleatoria de Mi colección.
-function sorprender() {
-    // Respeta los filtros y la ordenación actuales.
-    const lista = ordenar(filtrar(items));
-
-    if (lista.length === 0) {
-        const mensaje = items.length === 0
-            ? 'No hay canciones guardadas. Guarda alguna desde el Buscador.'
-            : 'No hay canciones que coincidan con los filtros actuales.';
-
-        itemSeleccionado = null;
-
-        document.getElementById('detalle-coleccion').innerHTML =
-            `<p>${mensaje}</p>`;
-
-        return;
-    }
-
-    // Evita repetir la canción seleccionada si existen otras opciones.
-    let candidatas = itemSeleccionado
-        ? lista.filter(
-            item => String(item.id) !== String(itemSeleccionado.id)
-        )
-        : lista;
-
-    // Si solo hay una canción visible, se selecciona esa.
-    if (candidatas.length === 0) {
-        candidatas = lista;
-    }
-
-    // Selecciona un índice aleatorio válido.
-    const indiceAleatorio = Math.floor(
-        Math.random() * candidatas.length
-    );
-
-    const elegido = candidatas[indiceAleatorio];
-
-    mostrarDetalle(elegido);
-    pintarLista(lista);
-
-    // Desplaza la página hasta la tarjeta seleccionada.
-    const tarjeta = document.querySelector(
-        `#lista-coleccion [data-id="${CSS.escape(String(elegido.id))}"]`
-    );
-
-    if (tarjeta) {
-        tarjeta.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-        });
-    }
 }
