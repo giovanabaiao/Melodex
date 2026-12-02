@@ -17,7 +17,6 @@ const SECCIONES = [
 const INICIALIZADORES = 
 {
   buscador: inicializarBuscador,
-  gestionColeccion: inicializarGestionColeccion,
   coleccion: inicializarColeccion,
   gestionColeccion: inicializarGestionColeccion,
   estadisticas: inicializarEstadisticas,
