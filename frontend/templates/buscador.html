@@ -7,11 +7,42 @@
     <input type="text" id="input-busqueda" autocomplete="off" placeholder="Buscar...">
 
     <button type="submit">Buscar</button>
+
+    <button type="button" id="btn-sorprendeme">Sorpréndeme</button>
   </form>
 
-  <!-- Mostrará estados de carga, errores o ausencia de resultados. -->
-  <p id="estado-busqueda"></p>
+  <p id="estado-busqueda" aria-live="polite"></p>
 </section>
+
+<div id="filtros-busqueda" class="panel" hidden>
+  <label for="filtro-busq-genero">Género</label>
+  <select id="filtro-busq-genero">
+    <option value="">Todos</option>
+  </select>
+
+  <label for="filtro-busq-mood">Mood</label>
+  <select id="filtro-busq-mood">
+    <option value="">Todos</option>
+  </select>
+
+  <label for="filtro-busq-anio">Año de publicación</label>
+  <select id="filtro-busq-anio">
+    <option value="">Todos</option>
+  </select>
+
+  <label for="orden-busqueda">Ordenar por</label>
+  <select id="orden-busqueda">
+    <option value="relevancia">Relevancia (orden de Audius)</option>
+    <option value="titulo-asc">Título (A-Z)</option>
+    <option value="titulo-desc">Título (Z-A)</option>
+    <option value="duracion-asc">Más cortas primero</option>
+    <option value="duracion-desc">Más largas primero</option>
+    <option value="fecha-desc">Más recientes primero</option>
+    <option value="fecha-asc">Más antiguas primero</option>
+  </select>
+
+  <button type="button" id="btn-limpiar-filtros">Quitar filtros</button>
+</div>
 
 <!-- Distribuye la lista de resultados y el panel de detalle. -->
 <div class="buscador-contenido">
