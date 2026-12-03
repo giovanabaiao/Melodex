@@ -1,43 +1,34 @@
 const API_BASE_URL = 'https://api.audius.co/v1';
 
-export async function obtenerCancionAleatoria() 
-{
-  const TAMANO_BLOQUE = 50;
-  const OFFSET_MAXIMO = 200;
+export async function obtenerCancionAleatoria() {
+  const url =
+    `${API_BASE_URL}/tracks/trending` +
+    '?time=allTime&limit=100';
 
-  async function pedir(offset) 
-  {
-    const url =
-      `${API_BASE_URL}/tracks/trending?time=allTime` +
-      `&limit=${TAMANO_BLOQUE}&offset=${offset}`;
+  const respuesta = await fetch(url);
 
-    const respuesta = await fetch(url);
-
-    if (!respuesta.ok) 
-    {
-      throw new Error(`Error de la API: ${respuesta.status}`);
-    }
-
-    const datos = await respuesta.json();
-    return Array.isArray(datos.data) ? datos.data : [];
+  if (!respuesta.ok) {
+    throw new Error(
+      `Error de la API: ${respuesta.status}`
+    );
   }
 
-  let canciones = await pedir( Math.floor(Math.random() * OFFSET_MAXIMO) );
+  const datos = await respuesta.json();
 
-  if (canciones.length === 0) 
-  {
-    canciones = await pedir(0);
-  }
+  const canciones = Array.isArray(datos.data)
+    ? datos.data
+    : [];
 
-  if (canciones.length === 0) 
-  {
+  if (canciones.length === 0) {
     return null;
   }
 
-  return canciones[Math.floor(Math.random() * canciones.length)];
+  const indiceAleatorio = Math.floor(
+    Math.random() * canciones.length
+  );
+
+  return canciones[indiceAleatorio];
 }
-
-
 
 export async function buscarEnApi(termino, tipo) {
   const terminoLimpio = termino.trim();
