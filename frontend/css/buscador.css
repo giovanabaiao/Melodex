@@ -6,26 +6,8 @@
   align-items: start;
 }
 
-#form-buscador {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-#input-busqueda {
-  flex: 1 1 200px;
-}
-
 #busqueda {
   margin-bottom: 24px;
-}
-
-#filtros-busqueda {
-  margin-bottom: 24px;
-}
-
-#filtros-busqueda[hidden] {
-  display: none;
 }
 
 #estado-busqueda:empty {

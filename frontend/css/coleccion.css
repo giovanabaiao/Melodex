@@ -10,6 +10,10 @@
   margin-bottom: 24px;
 }
 
+#controles-coleccion:empty {
+  display: none;
+}
+
 @media (max-width: 800px) {
   .coleccion-contenido {
     grid-template-columns: 1fr;
