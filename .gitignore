@@ -1,5 +1,10 @@
-# Dependencias
 node_modules/
-
-# Archivos del sistema operativo
+.env
+.env.*
+!.env.example
+*.log
+coverage/
 .DS_Store
+.vscode/
+database/db/
+database/data/db/

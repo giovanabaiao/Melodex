@@ -14,7 +14,7 @@ const SECCIONES = [
   'ajustes'
 ];
 
-const INICIALIZADORES = 
+const INICIALIZADORES =
 {
   buscador: inicializarBuscador,
   coleccion: inicializarColeccion,

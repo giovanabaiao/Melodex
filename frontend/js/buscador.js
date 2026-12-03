@@ -4,14 +4,14 @@ import { inicializarGuardado } from './guardarItem.js';
 
 const SIN_DATO = '__sin_dato__';
 
-function mostrarMensaje(contenedor, mensaje) 
+function mostrarMensaje(contenedor, mensaje)
 {
   const parrafo = document.createElement('p');
   parrafo.textContent = mensaje;
   contenedor.replaceChildren(parrafo);
 }
 
-function obtenerAnio(item) 
+function obtenerAnio(item)
 {
   const fecha = new Date(item.releaseDate);
   return item.releaseDate && !isNaN(fecha)
@@ -19,7 +19,7 @@ function obtenerAnio(item)
     : SIN_DATO;
 }
 
-export function inicializarBuscador() 
+export function inicializarBuscador()
 {
   const formulario = document.getElementById('form-buscador');
   const input = document.getElementById('input-busqueda');
@@ -45,11 +45,11 @@ export function inicializarBuscador()
 
   // ---------- Filtros generados a partir de la respuesta ----------
 
-  function rellenarSelect(select, items, obtenerValor, etiquetaSin, ordenarComoNumero) 
+  function rellenarSelect(select, items, obtenerValor, etiquetaSin, ordenarComoNumero)
   {
     const conteo = new Map();
 
-    items.forEach((item) => 
+    items.forEach((item) =>
     {
       const valor = obtenerValor(item) ?? SIN_DATO;
       conteo.set(valor, (conteo.get(valor) ?? 0) + 1);
@@ -63,7 +63,7 @@ export function inicializarBuscador()
           : a.localeCompare(b, 'es')
       );
 
-    if (conteo.has(SIN_DATO)) 
+    if (conteo.has(SIN_DATO))
     {
       valores.push(SIN_DATO);
     }
@@ -81,7 +81,7 @@ export function inicializarBuscador()
     select.value = '';
   }
 
-  function construirFiltros(items) 
+  function construirFiltros(items)
   {
     rellenarSelect(filtroGenero, items, (i) => i.genre, 'Sin género');
     rellenarSelect(filtroMood, items, (i) => i.mood, 'Sin mood');
@@ -90,17 +90,17 @@ export function inicializarBuscador()
     panelFiltros.hidden = false;
   }
 
-  function ocultarFiltros() 
+  function ocultarFiltros()
   {
     panelFiltros.hidden = true;
   }
 
-  function coincide(valorItem, valorFiltro) 
+  function coincide(valorItem, valorFiltro)
   {
     return valorFiltro === '' || (valorItem ?? SIN_DATO) === valorFiltro;
   }
 
-  function filtrar(items) 
+  function filtrar(items)
   {
     return items.filter((item) =>
       coincide(item.genre, filtroGenero.value) &&
@@ -109,7 +109,7 @@ export function inicializarBuscador()
     );
   }
 
-  function ordenar(items) 
+  function ordenar(items)
   {
     const [campo, sentido] = orden.value.split('-');
 
@@ -119,7 +119,7 @@ export function inicializarBuscador()
 
     const factor = sentido === 'asc' ? 1 : -1;
 
-    return [...items].sort((a, b) => 
+    return [...items].sort((a, b) =>
     {
       if (campo === 'titulo') {
         return a.title.localeCompare(b.title, 'es') * factor;
@@ -136,7 +136,7 @@ export function inicializarBuscador()
     });
   }
 
-  function marcarSeleccionado() 
+  function marcarSeleccionado()
   {
     if (!itemSeleccionado) return;
 
@@ -149,7 +149,7 @@ export function inicializarBuscador()
     }
   }
 
-  function seleccionarItem(item) 
+  function seleccionarItem(item)
   {
     itemSeleccionado = item;
 
@@ -164,7 +164,7 @@ export function inicializarBuscador()
     inicializarGuardado(item);
   }
 
-  function reiniciarDetalle() 
+  function reiniciarDetalle()
   {
     itemSeleccionado = null;
     mostrarMensaje(
@@ -173,11 +173,11 @@ export function inicializarBuscador()
     );
   }
 
-  function actualizarResultados() 
+  function actualizarResultados()
   {
     const visibles = ordenar(filtrar(itemsEncontrados));
 
-    if (visibles.length === 0) 
+    if (visibles.length === 0)
       {
       mostrarMensaje(
         contenedorResultados,
@@ -196,7 +196,7 @@ export function inicializarBuscador()
           : `Mostrando ${visibles.length} de ${itemsEncontrados.length} resultados.`;
     }
 
-    if (itemSeleccionado && !visibles.includes(itemSeleccionado)) 
+    if (itemSeleccionado && !visibles.includes(itemSeleccionado))
       {
       reiniciarDetalle();
     } else {
@@ -206,7 +206,7 @@ export function inicializarBuscador()
 
   panelFiltros.addEventListener('change', actualizarResultados);
 
-  botonLimpiar.addEventListener('click', function () 
+  botonLimpiar.addEventListener('click', function ()
   {
     filtroGenero.value = '';
     filtroMood.value = '';
@@ -276,7 +276,7 @@ export function inicializarBuscador()
 
   // ---------- Sorpréndeme: canción aleatoria de Audius ----------
 
-  botonSorprendeme.addEventListener('click', async function () 
+  botonSorprendeme.addEventListener('click', async function ()
   {
     estado.textContent = 'Buscando una canción al azar...';
     botonBuscar.disabled = true;
