@@ -1,5 +1,10 @@
 // Manejador centralizado de errores con los 4 parametros necesarios, para que Express sepa que es un manejador de errores
 function errorHandler(err, req, res, next) {
+  // Si la respuesta ya empezó a enviarse, delegamos el error a Express.
+  if (res.headersSent) {
+    return next(err);
+  }
+
   // Caso especial--> el cliente envió un JSON mal formado
   if (err.type === 'entity.parse.failed') {
     err.status = 400;
@@ -27,7 +32,7 @@ function errorHandler(err, req, res, next) {
     respuesta.errors = err.errors;
   }
 
-  res.status(statusCode).json(respuesta);
+  return res.status(statusCode).json(respuesta);
 }
 
 module.exports = errorHandler;
