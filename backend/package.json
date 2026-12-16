@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "scraping": "node ../database/scraping.js"
+    "scraping": "node ../database/scraping.js",
+    "seed": "node ../database/seed.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

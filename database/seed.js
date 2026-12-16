@@ -1,8 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const mongoose = require("../backend/node_modules/mongoose");
-const conectarMongoDB = require("../backend/src/config/database");
-const Item = require("../backend/src/models/Item");
+
 
 /* Ruta del archivo JSON que contiene las canciones */
 const rutaJson = path.join(__dirname, "data", "items.json");
@@ -17,25 +15,33 @@ function leerCanciones() {
 
 /* Función principal que conecta con MongoDB y carga el catálogo */
 async function ejecutarSeed() {
+    let conexion;
+
     try {
-        await conectarMongoDB();
+        const conectarMongoDB = require("../backend/src/config/database");
+        const Item = require("../backend/src/models/Item");
+
+        conexion = await conectarMongoDB();
+
         await Item.init();
         const canciones = leerCanciones();
         console.log("Canciones leídas: " + canciones.length);
 
-        await insertarCanciones(canciones);
+        await insertarCanciones(Item, canciones);
 
     } catch (error) {
         console.error("Error al ejecutar el seed: " + error.message);
         process.exitCode = 1;
 
     } finally {
-        await mongoose.disconnect();
+        if (conexion) {
+            await conexion.close();
+        }
     }
 }
 
 /* Insertamos las canciones del JSON que todavía no existen en MongoDB */
-async function insertarCanciones(canciones) {
+async function insertarCanciones(Item, canciones) {
     let insertadas = 0;
     let existentes = 0;
 
