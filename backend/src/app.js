@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const itemRoutes = require('./routes/itemRoutes');
 
 // Importamos los middlewares y la utilidad creados en los pasos anteriores
 const requestLogger = require('./middleware/requestLogger');
@@ -25,7 +26,8 @@ app.get('/api/health', (req, res) => {
   success(res, { uptime: process.uptime() }, 'El servidor funciona');
 });
 
-//AL FINAL y en este orden: primero 404 y después el manejador de errores
+app.use('/api/items', itemRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
 
