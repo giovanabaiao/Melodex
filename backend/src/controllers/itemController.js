@@ -9,7 +9,7 @@ const camposTexto = [
   'description'
 ];
 
-// Evita que caracteres especiais alteren la expresión regular.
+// Evita que caracteres especiales alteren la expresión regular.
 function escaparRegExp(texto) {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

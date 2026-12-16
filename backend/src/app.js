@@ -28,6 +28,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/items', itemRoutes);
 
+// AL FINAL y en este orden: primero 404 y después el manejador de errores.
 app.use(notFound);
 app.use(errorHandler);
 
