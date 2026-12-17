@@ -1,0 +1,26 @@
+services:
+  mongo:
+    # Imagen oficial de MongoDB
+    image: mongo:8.0
+
+    environment:
+      MONGO_INITDB_DATABASE: melodex
+
+    # Volumen persistente y archivos de inicializacion
+    volumes:
+      - mongo_data:/data/db
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - ./database/data:/seed-data:ro
+
+    # Comprobamos que MongoDB acepta conexiones por la red
+    healthcheck:
+      test: ["CMD", "mongosh", "--host", "mongo", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+# Volumenes persistentes del proyecto
+volumes:
+  mongo_data:
+  images_data:
