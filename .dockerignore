@@ -1,0 +1,30 @@
+# Dependencias (se instalan dentro de la imagen)
+**/node_modules
+
+# Variables de entorno 
+**/.env
+**/.env.*
+
+# Git y editor
+.git
+.gitignore
+**/.gitignore
+.vscode
+.DS_Store
+
+# Logs y tests
+**/*.log
+coverage
+
+# Archivos de Docker
+Dockerfile
+.dockerignore
+compose*.yaml
+compose*.yml
+docker-compose*.yml
+
+# Base de datos
+database
+
+# Documentación
+**/*.md
