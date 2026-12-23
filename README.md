@@ -4,31 +4,29 @@ Aplicación web desarrollada para la asignatura **Sistemas Web**.
 
 ## Descripción
 
-Melodex es una aplicación web que permite buscar canciones utilizando la API pública de Audius y guardarlas en una colección personal.
-Los usuarios pueden consultar información sobre las canciones, asignarles una valoración y un comentario, gestionar su colección y visualizar las estadísticas sobre las canciones guardadas.
-Además, permite cambiar entre modo claro y oscuro, conservando las preferencias del usuario.
+Melodex permite buscar canciones en un catálogo propio y guardarlas en una colección personal. Los usuarios pueden consultar los detalles de cada canción, añadir una valoración y un comentario, gestionar su colección y consultar estadísticas. La aplicación también permite cambiar entre el modo claro y el oscuro.
 
 ## Funcionalidades
 
-- **Búsqueda de canciones:** permite buscar canciones por título o artista utilizando la API de Audius.
-- **Información de canciones:** muestra el título, artista, portada y otros detalles de cada canción.
-- **Colección personal:** permite guardar canciones con una valoración del 1 al 5 y un comentario, evitando duplicados.
-- **Almacenamiento local:** conserva las canciones guardadas mediante `localStorage`, incluso después de cerrar el navegador.
-- **Gestión de la colección:** permite consultar, editar y eliminar canciones, además de vaciar la colección con confirmación.
-- **Filtros y ordenación:** permite buscar canciones guardadas por título o artista, filtrarlas por género y valoración mínima, y ordenarlas según diferentes criterios.
-- **Sorpréndeme (extra sin IA):** permite seleccionar aleatoriamente una canción de la colección personal, respetando los filtros activos y evitando repetir la canción seleccionada cuando hay varias disponibles.
-- **Estadísticas:** muestra el número total de canciones, la valoración media, las canciones mejor y peor valoradas y la distribución por género.
-- **Personalización:** permite cambiar entre modo claro y oscuro, guardando la preferencia del usuario.
-- **Sorpréndeme (extra sin IA):** selecciona aleatoriamente una canción de la colección personal, respetando los filtros activos y evitando repetir la canción seleccionada cuando existen varias opciones.
+- **Buscador:** consulta el catálogo mediante la API de Express (`/api/items`) y muestra el título, el artista, la portada y otros detalles de cada canción.
+- **Sorpréndeme (extra sin IA):** selecciona al azar una canción del catálogo y muestra sus detalles en el buscador para que se pueda guardar.
+- **Colección personal:** permite guardar canciones sin duplicados, asignarles una valoración del 1 al 5 y añadir un comentario. También permite editar, eliminar o vaciar la colección previa confirmación.
+- **Filtros y ordenación:** permite buscar canciones guardadas por título o artista, filtrarlas por género y valoración mínima, y ordenarlas según distintos criterios.
+- **Estadísticas:** muestra el número de canciones guardadas, la valoración media, las canciones mejor y peor valoradas y la distribución por género.
+- **Preferencias:** la colección y el tema claro u oscuro se guardan en el navegador mediante `localStorage`.
 
-## API utilizada
+## Origen de los datos
 
-Melodex utiliza la API pública de Audius para buscar canciones y obtener información sobre ellas, como el título, artista, género, duración e imagen de portada.
-- **Nombre:** Audius
-- **Documentación:** https://docs.audius.co/api
-- **URL base:** `https://api.audius.co/v1`
+Audius es la fuente del catálogo inicial. El script de scraping obtiene las canciones y sus portadas y genera `database/data/items.json`. MongoDB almacena el catálogo y Express lo pone a disposición del frontend mediante la API propia. **El navegador no consulta directamente la API de Audius.**
 
-## Integrantes - Grupo 9
+```text
+Audius → scraping → items.json → MongoDB → API de Express → frontend
+```
+
+- [Documentación de la API de Audius](https://docs.audius.co/api)
+- URL base: `https://api.audius.co/v1`
+
+## Integrantes — Grupo 9
 
 - Giovana Baião
 - Ilargi Quetzalli Matilde López
@@ -37,44 +35,202 @@ Melodex utiliza la API pública de Audius para buscar canciones y obtener inform
 
 ## Tecnologías
 
-- HTML
-- CSS
-- JavaScript
-- Audius API
-- localStorage
+HTML, CSS, JavaScript, Node.js, Express, MongoDB, Docker y Docker Compose.
 
-## Estructura y funcionamiento
+## Estructura del proyecto
 
-- Las plantillas HTML se guardan en la carpeta `templates/` y se cargan con `fetch`.
-- `INICIALIZADORES`, definido en `js/app.js`, contiene las funciones que se ejecutan después de cargar cada plantilla.
-- El código JavaScript se organiza en diferentes módulos dentro de la carpeta `js/`, separando las funcionalidades de la aplicación.
-- La colección personal se guarda en el navegador mediante `localStorage`.
-- La aplicación utiliza `localStorage` para conservar también las preferencias del modo claro y oscuro.
-- La aplicación debe ejecutarse mediante HTTP para que la carga de plantillas funcione correctamente.
+- `frontend/`: interfaz web. Las plantillas HTML están en `frontend/templates/` y se cargan mediante `fetch`.
+- `backend/`: servidor Express que sirve la API, el frontend y las portadas.
+- `database/`: scripts y datos para preparar y cargar el catálogo.
+- `Dockerfile`: instrucciones para construir la imagen de la aplicación.
+- `docker-compose.yml`: configura los servicios `app` y `mongo`, la red y los volúmenes.
 
-## Ejecución
+## Ejecución con Docker
 
-Para ejecutar Melodex es necesario utilizar un servidor local, ya que las plantillas HTML se cargan mediante `fetch`.
-Existen dos opciones para iniciar la aplicación:
+### 1. Comprobar los requisitos y clonar el repositorio
 
-### Opción 1: Live Server
-
-1. Descargar o clonar el repositorio.
-2. Abrir la carpeta del proyecto en Visual Studio Code.
-3. Instalar la extensión **Live Server**, si todavía no está instalada.
-4. Abrir el archivo `index.html`.
-5. Hacer clic en **Go Live** para iniciar la aplicación en el navegador.
-
-### Opción 2: npx serve
-
-1. Tener instalado Node.js.
-2. Abrir una terminal en la carpeta del proyecto.
-3. Ejecutar el siguiente comando:
+Se necesita Git y Docker Desktop con Docker Compose. Abre Docker Desktop y espera a que arranque antes de ejecutar los comandos.
 
 ```bash
-npx serve
+docker --version
+docker compose version
+git clone https://github.com/giovanabaiao/Melodex.git
+cd Melodex
 ```
 
-4. Abrir en el navegador la dirección local que aparezca en la terminal.
+Ejecuta los comandos de esta sección desde la raíz del proyecto, donde está `docker-compose.yml`.
 
-No es necesario instalar una base de datos, ya que la colección de canciones se almacena en `localStorage`.
+### 2. Preparar las variables de entorno
+
+Docker Compose lee `backend/.env`. En un clon nuevo, créalo a partir de la plantilla. Si ya tienes un `backend/.env`, edítalo directamente para no sobrescribirlo.
+
+**macOS / Linux:**
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+**PowerShell (Windows):**
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Abre `backend/.env` y completa estas tres variables. Sustituye los marcadores por tus propios valores.
+
+```env
+SESSION_SECRET=CAMBIAR_POR_UN_SECRETO_LARGO
+ADMIN_EMAIL=admin@melodex.local
+ADMIN_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA
+```
+
+| Variable | Descripción |
+|---|---|
+| `SESSION_SECRET` | Secreto largo y único para las sesiones. |
+| `ADMIN_EMAIL` | Correo del administrador inicial. |
+| `ADMIN_PASSWORD` | Contraseña del administrador inicial. |
+| `PORT` | Compose fija el puerto de Express en `3000`. |
+| `NODE_ENV` | Compose fija el entorno en `production`. |
+| `MONGODB_URI` | Compose usa `mongodb://mongo:27017/melodex`. |
+
+En este modo no necesitas una cuenta de MongoDB Atlas ni cambiar `PORT`, `NODE_ENV` o `MONGODB_URI` en el archivo. La aplicación se conecta al servicio `mongo` dentro de la red de Docker.
+
+`backend/.env` está excluido mediante `.gitignore`. No lo subas al repositorio ni compartas la salida de `docker compose config`, ya que puede mostrar secretos. Para validar la configuración sin imprimirla, usa:
+
+```bash
+docker compose config --quiet
+```
+
+### 3. Construir e iniciar los servicios
+
+```bash
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Los servicios `app` y `mongo` deben aparecer como `healthy`. No hace falta instalar Node.js en el equipo ni ejecutar `npm install` para usar Docker.
+
+### 4. Abrir la aplicación y comprobar la API
+
+- Aplicación: [http://localhost:3000](http://localhost:3000)
+- Estado del servidor: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+- Catálogo: [http://localhost:3000/api/items](http://localhost:3000/api/items)
+
+Para comprobar la interfaz, busca una canción, selecciona un resultado y verifica que se muestran sus detalles y su portada.
+
+Abre la aplicación desde `http://localhost:3000`, también si usas el navegador integrado de VS Code. No abras `frontend/index.html` directamente ni uses Live Server: el buscador necesita la API de Express.
+
+### 5. Comprobar la carga inicial del catálogo
+
+Al iniciar MongoDB con un volumen nuevo, `database/init/01-catalogo.js` lee `database/data/items.json`, crea el índice único de `apiId` y carga las 100 canciones del catálogo inicial. No hace falta ejecutar el scraping ni `npm run seed` para arrancar con Docker.
+
+```bash
+docker compose exec -T mongo mongosh --quiet --eval "db.getSiblingDB('melodex').items.countDocuments()"
+```
+
+En un volumen recién inicializado, el resultado esperado es `100`. Si el volumen ya contiene datos, el script de inicialización no se vuelve a ejecutar.
+
+### 6. Comprobar los volúmenes
+
+- `mongo_data`: conserva los datos de MongoDB.
+- `images_data`: conserva los archivos de las portadas.
+
+Para contar los archivos del volumen de imágenes:
+
+```bash
+docker compose exec -T app sh -c "find /app/backend/public/images -type f | wc -l"
+```
+
+El resultado debe ser mayor que `0`. No tiene por qué coincidir con el número de canciones: algunas utilizan una portada por defecto.
+
+Para comprobar que se conservan los datos, anota el número de canciones y de archivos. Ejecuta `docker compose down` y después `docker compose up -d --wait`. Repite los dos recuentos: si no has modificado el catálogo ni las imágenes, deben coincidir con los anteriores. Abre de nuevo la aplicación para comprobar que las portadas siguen cargando.
+
+### 7. Detener y reiniciar
+
+```bash
+# Detener los contenedores sin eliminarlos
+docker compose stop
+
+# Iniciar los contenedores detenidos
+docker compose start
+
+# Eliminar los contenedores y conservar los volúmenes
+docker compose down
+
+# Recrear e iniciar los servicios con los mismos volúmenes
+docker compose up -d --wait
+```
+
+> **Advertencia:** `docker compose down -v` elimina también los volúmenes `mongo_data` e `images_data`. Se pierden los datos y archivos guardados en ellos. El catálogo inicial se cargará de nuevo en el siguiente arranque, pero eso no recupera los cambios que hayas hecho.
+
+### 8. Problemas habituales
+
+- **Docker no responde:** comprueba que Docker Desktop está abierto y ha terminado de arrancar.
+- **Falta `backend/.env` o hay una variable obligatoria vacía:** revisa el paso 2.
+- **El puerto 3000 está ocupado:** detén la otra instancia de Melodex o el proceso que utiliza ese puerto y vuelve a iniciar los servicios.
+- **Un servicio aparece como `unhealthy`:** consulta sus registros.
+- **La interfaz se abre, pero el buscador no funciona:** comprueba que estás en `http://localhost:3000` y que `/api/items` devuelve el catálogo.
+
+```bash
+docker compose ps
+docker compose logs --tail=50 app
+docker compose logs --tail=50 mongo
+docker compose logs -f app
+```
+
+## Ejecución sin Docker
+
+Esta opción requiere Node.js 22 con npm y acceso a una instancia de MongoDB local o de MongoDB Atlas.
+
+### 1. Instalar las dependencias y preparar la configuración
+
+Desde la raíz del proyecto, entra en `backend/` e instala las dependencias. Copia la plantilla solo si todavía no tienes un archivo `.env`.
+
+**macOS / Linux:**
+
+```bash
+cd backend
+npm ci
+cp .env.example .env
+```
+
+**PowerShell (Windows):**
+
+```powershell
+cd backend
+npm ci
+Copy-Item .env.example .env
+```
+
+### 2. Completar las variables de entorno
+
+Abre `backend/.env` y completa todas las variables.
+
+```env
+PORT=3000
+NODE_ENV=development
+MONGODB_URI=CONEXION_A_MONGODB
+SESSION_SECRET=CAMBIAR_POR_UN_SECRETO_LARGO
+ADMIN_EMAIL=admin@melodex.local
+ADMIN_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA
+```
+
+Si MongoDB se ejecuta en tu equipo con el puerto predeterminado y sin autenticación, puedes usar `mongodb://127.0.0.1:27017/melodex`. Si usas Atlas, utiliza la URI de tu clúster, las credenciales de un usuario de base de datos autorizado y comprueba que tu IP está permitida. `mongo` es el nombre interno del servicio en Docker y no se usa como servidor en esta modalidad.
+
+### 3. Cargar el catálogo e iniciar el servidor
+
+Si la base de datos todavía no contiene el catálogo, ejecuta desde `backend/`:
+
+```bash
+npm run seed
+```
+
+El seed no vuelve a insertar canciones cuyo `apiId` ya existe. No es necesario ejecutarlo cada vez que se inicia la aplicación.
+
+Para arrancar el servidor, ejecuta:
+
+```bash
+npm start
+```
+
+Abre [http://localhost:3000](http://localhost:3000). No uses Live Server ni abras `frontend/index.html` directamente: la interfaz necesita la API de Express.
