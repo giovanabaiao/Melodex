@@ -1,0 +1,68 @@
+[
+    {
+        "nombre": "Ana",
+        "apellido": "Prueba",
+        "email": "ana@example.com",
+        "coleccion": [
+            {
+                "apiId": "G0wyE",
+                "valoracion": 5,
+                "comentario": "Una de mis canciones favoritas"
+            },
+            {
+                "apiId": "LKWVl",
+                "valoracion": 4,
+                "comentario": "Me gusta el ritmo"
+            },
+            {
+                "apiId": "y8NWZ",
+                "valoracion": 3,
+                "comentario": "Entretenida"
+            },
+            {
+                "apiId": "ByZxx",
+                "valoracion": 1,
+                "comentario": ""
+            }
+        ]
+    },
+    {
+        "nombre": "Diego",
+        "apellido": "Prueba",
+        "email": "diego@example.com",
+        "coleccion": [
+            {
+                "apiId": "G0wyE",
+                "valoracion": 3,
+                "comentario": ""
+            },
+            {
+                "apiId": "ljjdG",
+                "valoracion": 5,
+                "comentario": "Muy buena"
+            },
+            {
+                "apiId": "agVo1",
+                "valoracion": 2,
+                "comentario": "No es de mis favoritas"
+            }
+        ]
+    },
+    {
+        "nombre": "Lucía",
+        "apellido": "Prueba",
+        "email": "lucia@example.com",
+        "coleccion": [
+            {
+                "apiId": "07Ey9",
+                "valoracion": 4,
+                "comentario": "Me ha gustado"
+            },
+            {
+                "apiId": "PkrZN",
+                "valoracion": 5,
+                "comentario": "La escucharía otra vez"
+            }
+        ]
+    }
+]

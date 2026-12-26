@@ -1,19 +1,17 @@
 const fs = require("fs");
 const path = require("path");
 
-
-/* Ruta del archivo JSON que contiene las canciones */
+/* Rutas de los archivos JSON */
 const rutaJson = path.join(__dirname, "data", "items.json");
+const rutaUsuarios = path.join(__dirname, "data", "users.json");
 
-/* Función que lee el archivo JSON y devuelve las canciones */
-function leerCanciones() {
-    const contenido = fs.readFileSync(rutaJson, "utf8");
-    const canciones = JSON.parse(contenido);
-
-    return canciones;
+/* Función que lee un archivo JSON y devuelve su contenido */
+function leerJson(ruta) {
+    const contenido = fs.readFileSync(ruta, "utf8");
+    return JSON.parse(contenido);
 }
 
-/* Función principal que conecta con MongoDB y carga el catálogo */
+/* Función principal que conecta con MongoDB y ejecuta el seed */
 async function ejecutarSeed() {
     let conexion;
 
@@ -21,13 +19,39 @@ async function ejecutarSeed() {
         const conectarMongoDB = require("../backend/src/config/database");
         const Item = require("../backend/src/models/Item");
 
+        /* Comprobamos si también hay que cargar los usuarios */
+        const cargarUsuarios = process.argv.includes("--users");
+        let contrasena;
+
+        if (cargarUsuarios) {
+            contrasena = process.env.SEED_USER_PASSWORD;
+
+            /* Validamos la contraseña de los usuarios de ejemplo */
+            if (!contrasena || contrasena.trim() === "" ||
+                contrasena.length < 12 ||
+                Buffer.byteLength(contrasena, "utf8") > 72) {
+                throw new Error("SEED_USER_PASSWORD debe tener al menos 12 caracteres y como máximo 72 bytes");
+            }
+        }
+
         conexion = await conectarMongoDB();
 
         await Item.init();
-        const canciones = leerCanciones();
+
+        const canciones = leerJson(rutaJson);
         console.log("Canciones leídas: " + canciones.length);
 
         await insertarCanciones(Item, canciones);
+
+        /* Cargamos los usuarios y sus colecciones si se ha solicitado */
+        if (cargarUsuarios) {
+            const insertarUsuarios = require("../backend/src/services/seedUsers");
+            const usuarios = leerJson(rutaUsuarios);
+
+            console.log("Usuarios leídos: " + usuarios.length);
+
+            await insertarUsuarios(usuarios, contrasena);
+        }
 
     } catch (error) {
         console.error("Error al ejecutar el seed: " + error.message);
@@ -46,6 +70,7 @@ async function insertarCanciones(Item, canciones) {
     let existentes = 0;
 
     for (const cancion of canciones) {
+
         /* Buscamos si ya existe una canción con el mismo apiId */
         const cancionExistente = await Item.findOne({
             apiId: cancion.apiId
@@ -54,7 +79,6 @@ async function insertarCanciones(Item, canciones) {
         if (cancionExistente) {
             existentes++;
         } else {
-            /* Insertamos la canción si todavía no existe */
             await Item.create(cancion);
             insertadas++;
         }
@@ -63,7 +87,5 @@ async function insertarCanciones(Item, canciones) {
     console.log("Canciones insertadas: " + insertadas);
     console.log("Canciones que ya existían: " + existentes);
 }
-
-
 
 ejecutarSeed();
