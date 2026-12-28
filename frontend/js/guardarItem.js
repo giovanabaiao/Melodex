@@ -1,42 +1,55 @@
-import {ColeccionStorage} from "./coleccionStorage.js";
+import { solicitarColeccion } from "./api.js";
 
-/* Guarda una canción con su valoración, comentario y fecha de guardado. */
-export function guardarItemSeleccionado(item, valoracion, comentario){
-    
-    /* Convertir la valoración a número y comprobar que sea un entero entre 1 y 5. */
+// Guarda una canción del catálogo en la colección del usuario.
+export async function guardarItemSeleccionado(item, valoracion, comentario) {
     const nota = Number(valoracion);
-    if(!Number.isInteger(nota) || nota < 1 || nota > 5){
+
+    if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
         return "La valoración debe estar entre 1 y 5.";
     }
 
-    /* Asignar la valoración, el comentario y la fecha actual al item. */
-    item.valoracion = nota;
-    item.comentario = comentario;
-    item.fechaGuardado = new Date().toISOString();
-
-    /* Guardar el item en localStorage. Si ya existe, guardar() devuelve false. */
-    const guardado = ColeccionStorage.guardar(item);
-
-    if(guardado === false){
-        return "Esta canción ya está guardada en tu colección.";
+    if (!item?.mongoId) {
+        return "No se pudo identificar la canción en el catálogo.";
     }
-    return "Canción guardada correctamente.";
+
+    try {
+        await solicitarColeccion("", {
+            method: "POST",
+            datos: {
+                item: item.mongoId,
+                valoracion: nota,
+                comentario
+            }
+        });
+
+        return "Canción guardada correctamente.";
+    } catch (error) {
+        if (error.status === 409) {
+            return "Esta canción ya está guardada en tu colección.";
+        }
+
+        return error.message || "No se pudo guardar la canción.";
+    }
 }
 
-/* Inicializa el evento del botón para guardar el item seleccionado. */
-export function inicializarGuardado(itemSeleccionado){
+// Evita otro envío mientras se está guardando la canción.
+export function inicializarGuardado(itemSeleccionado) {
     const boton = document.getElementById("btn-guardar");
-    if(boton === null){
-        return;
-    }
+    if (!boton) return;
 
-    /* Al pulsar el botón, obtener los datos introducidos por el usuario y guardar el item seleccionado. */
-    boton.addEventListener("click", function(){
+    boton.addEventListener("click", async () => {
         const valoracion = document.getElementById("detalle-valoracion").value;
         const comentario = document.getElementById("detalle-comentario").value;
-        
-        /* Guardar la canción y mostrar el mensaje correspondiente. */
-        const mensaje = guardarItemSeleccionado(itemSeleccionado, valoracion, comentario);
-        alert(mensaje);
+
+        boton.disabled = true;
+
+        try {
+            const mensaje = await guardarItemSeleccionado(
+                itemSeleccionado, valoracion, comentario
+            );
+            alert(mensaje);
+        } finally {
+            boton.disabled = false;
+        }
     });
 }

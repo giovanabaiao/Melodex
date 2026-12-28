@@ -10,10 +10,10 @@ Melodex permite buscar canciones en un catálogo propio y guardarlas en una cole
 
 - **Buscador:** consulta el catálogo mediante la API de Express (`/api/items`) y muestra el título, el artista, la portada y otros detalles de cada canción.
 - **Sorpréndeme (extra sin IA):** selecciona al azar una canción del catálogo y muestra sus detalles en el buscador para que se pueda guardar.
-- **Colección personal:** permite guardar canciones sin duplicados, asignarles una valoración del 1 al 5 y añadir un comentario. También permite editar, eliminar o vaciar la colección previa confirmación.
+- **Colección personal:** las canciones, valoraciones y comentarios de cada cuenta se guardan en MongoDB mediante `/api/coleccion`. La interfaz permite guardar canciones sin duplicados, asignarles una valoración del 1 al 5 y añadir un comentario. También permite editar, eliminar o vaciar la colección previa confirmación.
 - **Filtros y ordenación:** permite buscar canciones guardadas por título o artista, filtrarlas por género y valoración mínima, y ordenarlas según distintos criterios.
 - **Estadísticas:** muestra el número de canciones guardadas, la valoración media, las canciones mejor y peor valoradas y la distribución por género.
-- **Preferencias:** la colección y el tema claro u oscuro se guardan en el navegador mediante `localStorage`.
+- **Preferencias:** el tema claro u oscuro se sigue guardando en el navegador mediante `localStorage`.
 
 ## Origen de los datos
 
@@ -112,7 +112,10 @@ Los servicios `app` y `mongo` deben aparecer como `healthy`. No hace falta insta
 
 ### 4. Abrir la aplicación y comprobar la API
 
-- Aplicación: [http://localhost:3000](http://localhost:3000)
+Abre [http://localhost:3000](http://localhost:3000), crea una cuenta si es necesario e inicia sesión antes de usar el buscador o la colección.
+
+Ambas rutas de la API requieren una sesión activa. Sin ella, las dos responden con el código HTTP `401`.
+
 - Estado del servidor: [http://localhost:3000/api/health](http://localhost:3000/api/health)
 - Catálogo: [http://localhost:3000/api/items](http://localhost:3000/api/items)
 
@@ -233,4 +236,4 @@ Para arrancar el servidor, ejecuta:
 npm start
 ```
 
-Abre [http://localhost:3000](http://localhost:3000). No uses Live Server ni abras `frontend/index.html` directamente: la interfaz necesita la API de Express.
+Abre [http://localhost:3000](http://localhost:3000) e inicia sesión. No uses Live Server ni abras `frontend/index.html` directamente: la interfaz necesita la API de Express.
