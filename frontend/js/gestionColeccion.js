@@ -175,7 +175,7 @@ export function inicializarGestionColeccion() {
 
   botonVaciar.addEventListener('click', vaciarColeccion);
 
-  // Cada vez que se pulsa GESTIONAR COLECCIÓN en el menú, se vuelve a leer el localStorage
+  // Al abrir Gestionar colección, se vuelven a consultar los datos en la API.
   document
     .querySelector('#menu-principal button[data-seccion="gestionColeccion"]')
     .addEventListener('click', recargar);
