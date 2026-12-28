@@ -4,7 +4,7 @@ const { success } = require('../utils/response');
 
 // Registra un nuevo usuario
 async function registrar(req, res) {
-    const { nombre, apellido, email, password } = req.body;
+    const { nombre, apellido, email, password } = req.body ?? {};
 
     if (
         typeof nombre !== 'string' || !nombre.trim() ||
@@ -55,7 +55,7 @@ async function registrar(req, res) {
 
 // Inicia la sesión de un usuario
 async function login(req, res, next) {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     if (
         typeof email !== 'string' ||

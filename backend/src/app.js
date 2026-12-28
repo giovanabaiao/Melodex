@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const mongoose = require('mongoose');
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
 
@@ -25,8 +26,42 @@ app.use('/images', express.static(
     path.join(__dirname, '..', 'public', 'images')
 ));
 
+// Comprobación interna para Docker, sin abrir la API al público.
+app.get('/internal/health', async (req, res) => {
+    const direccion = req.socket.remoteAddress;
+
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(direccion)) {
+        return res.sendStatus(404);
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+        return res.sendStatus(503);
+    }
+
+    try {
+        await mongoose.connection.db.command({ ping: 1 });
+        return res.sendStatus(200);
+    } catch {
+        return res.sendStatus(503);
+    }
+});
+
 // Configuramos las sesiones
 app.use(session);
+
+// Mostramos el formulario público sin exponer el catálogo.
+app.get('/login', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
+});
+
+// Si el navegador pide la página sin sesión, lo enviamos al formulario.
+app.get('/', (req, res, next) => {
+    if (!req.session?.userId && req.accepts(['json', 'html']) === 'html') {
+        return res.redirect('/login');
+    }
+
+    return next();
+});
 
 // Rutas necesarias para acceder a la aplicación
 app.use('/api/auth', authRoutes);
