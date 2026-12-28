@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil - Melodex</title>
+    <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+    <main class="panel">
+        <h1>Mi perfil</h1>
+
+        <% if (error) { %>
+            <p class="error" role="alert"><%= error %></p>
+        <% } %>
+
+        <% if (mensaje) { %>
+            <p class="mensaje"><%= mensaje %></p>
+        <% } %>
+
+        <form action="/perfil" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre"
+                   value="<%= usuario.nombre %>"
+                   maxlength="100" required>
+
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido"
+                   value="<%= usuario.apellido %>"
+                   maxlength="100" required>
+
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email"
+                   value="<%= usuario.email %>" required>
+
+            <h2>Cambiar contraseña</h2>
+
+            <label for="passwordActual">Contraseña actual</label>
+            <input id="passwordActual" name="passwordActual"
+                   type="password" autocomplete="current-password">
+
+            <label for="passwordNueva">Nueva contraseña (opcional)</label>
+            <input id="passwordNueva" name="passwordNueva"
+                   type="password" minlength="12"
+                   autocomplete="new-password">
+
+            <button type="submit">Guardar cambios</button>
+        </form>
+
+        <p><a href="/">Volver a Melodex</a></p>
+
+        <form action="/logout" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="logout">Cerrar sesión</button>
+        </form>
+    </main>
+</body>
+</html>
