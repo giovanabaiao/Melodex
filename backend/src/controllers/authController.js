@@ -43,7 +43,9 @@ async function registrar(req, res) {
         }
         throw error;
     }
-
+    if (res.locals.vistaAuth) {
+    return res.redirect('/login?registrado=1');
+    }
     return success(res, {
         id: usuario._id,
         nombre: usuario.nombre,
@@ -90,7 +92,9 @@ async function login(req, res, next) {
         // Guardamos la sesión antes de responder
         req.session.save((error) => {
             if (error) return next(error);
-
+            if (res.locals.vistaAuth) {
+                return res.redirect('/');
+            }
             return success(
                 res, null,
                 'Sesión iniciada correctamente'
@@ -105,6 +109,10 @@ function logout(req, res, next) {
         if (error) return next(error);
 
         res.clearCookie('melodex.sid');
+        
+        if (res.locals.vistaAuth) {
+            return res.redirect('/login');
+        }
 
         return success(
             res, null,

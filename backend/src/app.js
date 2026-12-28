@@ -11,8 +11,12 @@ const requestLogger = require('./middleware/requestLogger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const { success } = require('./utils/response');
-
+const authViewRoutes = require('./routes/authViewRoutes');
 const app = express();
+
+// Configuramos el motor de plantillas EJS
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, '..', 'views'));
 
 // Registramos todas las peticiones
 app.use(requestLogger);
@@ -46,13 +50,18 @@ app.get('/internal/health', async (req, res) => {
     }
 });
 
+// Hoja de estilos pública para las páginas de acceso
+app.get('/auth.css', (req, res) => {
+    res.sendFile(path.join(
+        __dirname, '..', 'public', 'auth.css'
+    ));
+});
+
 // Configuramos las sesiones
 app.use(session);
 
-// Mostramos el formulario público sin exponer el catálogo.
-app.get('/login', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'views', 'login.html'));
-});
+// Rutas de autenticación con vistas EJS
+app.use(authViewRoutes);
 
 // Si el navegador pide la página sin sesión, lo enviamos al formulario.
 app.get('/', (req, res, next) => {
