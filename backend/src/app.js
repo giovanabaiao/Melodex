@@ -3,6 +3,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const itemRoutes = require('./routes/itemRoutes');
 const authRoutes = require('./routes/authRoutes');
+const coleccionRoutes = require('./routes/coleccionRoutes');
 
 const session = require('./config/session');
 const requireAuth = require('./middleware/requireAuth');
@@ -87,6 +88,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/items', itemRoutes);
+app.use('/api/coleccion', coleccionRoutes);
 
 // Comprobamos la sesión antes de servir el frontend
 app.use(requireAuth, express.static(
