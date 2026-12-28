@@ -2,7 +2,7 @@
 // - Convierte los datos de la API al modelo de la aplicación.
 // - Guarda las propiedades de la API, la valoración, el comentario y la fecha de guardado.
 // - Genera el HTML resumido de cada item y el panel de detalle.
-// - Convierte un Item en un objeto plano para localStorage y lo reconstruye desde allí.
+// - Convierte un Item en un objeto plano y lo reconstruye a partir de ese objeto.
 //
 // Propiedades del Item:
 //   API:      id, title, nombreArtista (user.name), artwork (objeto con URLs),
@@ -12,8 +12,7 @@
 
 // Evita que texto con caracteres especiales (&, <, >, ", ') rompa el HTML
 
-export function escapeHTML(texto)
-{
+export function escapeHTML(texto) {
     return String(texto ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -33,12 +32,11 @@ export const IMAGEN_POR_DEFECTO =
 
 const ON_ERROR_IMG = `onerror="this.onerror=null;this.src='${IMAGEN_POR_DEFECTO}'"`;
 
-export class Item
-{
-    constructor(datosApi = {})
-    {
+export class Item {
+    constructor(datosApi = {}) {
         // --- Datos de la API ---
         this.id = datosApi.id ?? "";
+        this.mongoId = datosApi.mongoId ?? null;
         this.title = datosApi.title ?? "Sin título";
         this.nombreArtista = datosApi.user?.name ?? "Artista desconocido";
         this.artwork = datosApi.artwork ?? null; // objeto completo: 
@@ -54,37 +52,32 @@ export class Item
         this.fechaGuardado = null;
     }
 
-    getImagen(tamano = "480x480")
-    {
+    getImagen(tamano = "480x480") {
         const a = this.artwork;
         return a?.[tamano] ?? a?.["480x480"] ?? a?.["150x150"] ?? a?.["1000x1000"] ?? IMAGEN_POR_DEFECTO;
     }
 
-    get imagen()
-    {
+    get imagen() {
         return this.getImagen();
     }
 
     /** Duración en formato m:ss */
-    get duracionMin() 
-    {
+    get duracionMin() {
         const min = Math.floor(this.duration / 60);
         const seg = String(this.duration % 60).padStart(2, "0");
         return `${min}:${seg}`;
     }
 
     /** Fecha legible o texto de respaldo */
-    static formatearFecha(iso) 
-    {
+    static formatearFecha(iso) {
         if (!iso) return "—";
         const fecha = new Date(iso);
         return isNaN(fecha) ? "—" : fecha.toLocaleDateString("es-ES");
     }
 
-    
+
     /** Tarjeta resumida  */
-    toHTML(tamanoImagen = "150x150")
-    {
+    toHTML(tamanoImagen = "150x150") {
         const v = Number(this.valoracion);
         const estrellas = v
             ? `<p class="item-valoracion">${"★".repeat(v)}${"☆".repeat(5 - v)}</p>`
@@ -102,8 +95,7 @@ export class Item
     }
 
 
-    toDetalleHTML()
-    {
+    toDetalleHTML() {
         const v = Number(this.valoracion);
         const opciones = [1, 2, 3, 4, 5]
             .map((n) => `<option value="${n}" ${v === n ? "selected" : ""}>${n}</option>`)
@@ -118,8 +110,7 @@ export class Item
             ["Descripción", escapeHTML(this.description ?? "Sin descripción")],
         ];
 
-        if (this.fechaGuardado)
-        {
+        if (this.fechaGuardado) {
             campos.push(["Guardado el", Item.formatearFecha(this.fechaGuardado)]);
         }
 
@@ -150,8 +141,7 @@ export class Item
             </div>`;
     }
 
-    toStorageObject()
-    {
+    toStorageObject() {
         return {
             id: this.id,
             title: this.title,
@@ -168,8 +158,7 @@ export class Item
         };
     }
 
-    static fromStorageObject(obj)
-    {
+    static fromStorageObject(obj) {
         const item = new Item();
         item.id = obj.id;
         item.title = obj.title;
@@ -180,7 +169,7 @@ export class Item
         item.duration = Number(obj.duration) || 0;
         item.releaseDate = obj.releaseDate;
         item.description = obj.description;
-        
+
         // La valoración siempre es número (o null), nunca texto
         item.valoracion = obj.valoracion == null || obj.valoracion === "" ? null : Number(obj.valoracion);
         item.comentario = obj.comentario ?? "";

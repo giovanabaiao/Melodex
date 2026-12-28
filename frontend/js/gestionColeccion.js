@@ -7,34 +7,29 @@ let idSeleccionado = null;
 const MENSAJE_SIN_SELECCION = '<p>Selecciona un item para modificarlo o eliminarlo.</p>';
 
 // Dibuja las tarjetas con el mismo HTML que usa Mi Colección.
-function pintarLista() 
-{
+function pintarLista() {
   const lista = document.getElementById('lista-gestion');
   const botonVaciar = document.getElementById('btn-vaciar');
 
   botonVaciar.disabled = items.length === 0;
 
-  if (items.length === 0) 
-  {
+  if (items.length === 0) {
     lista.innerHTML = '<p>Todavía no has guardado ningún item.</p>';
     return;
   }
 
   lista.innerHTML = items.map(item => item.toHTML()).join('');
 
-  if (idSeleccionado !== null) 
-    {
-      const tarjeta = lista.querySelector( `[data-id="${CSS.escape(idSeleccionado)}"]` );
-    
-      if (tarjeta) 
-    {
+  if (idSeleccionado !== null) {
+    const tarjeta = lista.querySelector(`[data-id="${CSS.escape(idSeleccionado)}"]`);
+
+    if (tarjeta) {
       tarjeta.classList.add('seleccionado');
     }
   }
 }
 
-function mostrarDetalle(item) 
-{
+function mostrarDetalle(item) {
   idSeleccionado = String(item.id);
 
   const detalle = document.getElementById('detalle-gestion');
@@ -59,33 +54,35 @@ function mostrarDetalle(item)
     </div>`;
 }
 
-function limpiarDetalle() 
-{
+function limpiarDetalle() {
   idSeleccionado = null;
   document.getElementById('detalle-gestion').innerHTML = MENSAJE_SIN_SELECCION;
 }
 
-function recargar() 
-{
-  items = ColeccionStorage.obtenerComoItems();
+async function recargar() {
+  try {
+    items = await ColeccionStorage.obtenerComoItems();
 
-  const seleccionado = items.find(item => String(item.id) === idSeleccionado);
+    const seleccionado = items.find(item => String(item.id) === idSeleccionado);
 
-  if (seleccionado) 
-  {
-    mostrarDetalle(seleccionado);
-  } 
-  else 
-  {
+    if (seleccionado) {
+      mostrarDetalle(seleccionado);
+    } else {
+      limpiarDetalle();
+    }
+
+    pintarLista();
+  } catch (error) {
+    items = [];
     limpiarDetalle();
+    document.getElementById('btn-vaciar').disabled = true;
+    document.getElementById('lista-gestion').textContent =
+      'No se pudo cargar la colección.';
+    console.error(error);
   }
-
-  pintarLista();
-
 }
 
-function alPulsarLista(evento) 
-{
+function alPulsarLista(evento) {
   const tarjeta = evento.target.closest('.item-card');
   if (!tarjeta) return;
 
@@ -96,21 +93,18 @@ function alPulsarLista(evento)
   pintarLista();
 }
 
-function guardarCambios(detalle) 
-{
+async function guardarCambios(detalle) {
   const item = items.find(i => String(i.id) === idSeleccionado);
   if (!item) return;
 
-  try 
-  {
+  try {
     const valoracion = detalle.querySelector('#gestion-valoracion').value;
     const comentario = detalle.querySelector('#gestion-comentario').value;
 
     const nuevaValoracion = Number(valoracion);
     const nuevoComentario = comentario.trim();
 
-    if ( !Number.isInteger(nuevaValoracion) ||  nuevaValoracion < 1 || nuevaValoracion > 5 ) 
-    {
+    if (!Number.isInteger(nuevaValoracion) || nuevaValoracion < 1 || nuevaValoracion > 5) {
       alert('La valoración debe estar entre 1 y 5.');
       return;
     }
@@ -119,60 +113,59 @@ function guardarCambios(detalle)
       nuevaValoracion === item.valoracion &&
       nuevoComentario === (item.comentario ?? '').trim();
 
-    if (sinCambios) 
-    {
+    if (sinCambios) {
       alert('No has modificado nada.');
       return;
     }
 
-    item.valoracion = nuevaValoracion;
-    item.comentario = nuevoComentario;
-
-    const guardado = ColeccionStorage.actualizar(item);
+    await ColeccionStorage.actualizar(item.coleccionId, {
+      valoracion: nuevaValoracion,
+      comentario: nuevoComentario
+    });
 
     idSeleccionado = null;
-    recargar();
-
-    alert(guardado
-      ? 'Los cambios se han guardado correctamente.'
-      : 'No se encontró la canción en la colección.');
-  } 
-  catch (error) 
-  {
+    await recargar();
+    alert('Los cambios se han guardado correctamente.');
+  }
+  catch (error) {
     console.error(error);
     alert('No se pudieron guardar los cambios.');
   }
 }
 
-function eliminarSeleccionado() 
-{
-  if (idSeleccionado === null) return;
+async function eliminarSeleccionado() {
+  const item = items.find(i => String(i.id) === idSeleccionado);
+  if (!item) return;
 
-  ColeccionStorage.eliminar(idSeleccionado);
-  idSeleccionado = null;
-  recargar();
+  try {
+    await ColeccionStorage.eliminar(item.coleccionId);
+    idSeleccionado = null;
+    await recargar();
+  } catch (error) {
+    alert(error.message || 'No se pudo eliminar la canción.');
+  }
 }
 
-function vaciarColeccion() 
-{
-  const seguro = confirm('¿Seguro que quieres vaciar toda la colección?');
-  if (!seguro) return;
+async function vaciarColeccion() {
+  if (!confirm('¿Seguro que quieres vaciar toda la colección?')) return;
 
-  ColeccionStorage.vaciar();
-  idSeleccionado = null;
-  recargar();
+  try {
+    await ColeccionStorage.vaciar();
+    idSeleccionado = null;
+    await recargar();
+  } catch (error) {
+    alert(error.message || 'No se pudo vaciar la colección.');
+  }
 }
 
-export function inicializarGestionColeccion() 
-{
+export function inicializarGestionColeccion() {
   const lista = document.getElementById('lista-gestion');
   const detalle = document.getElementById('detalle-gestion');
   const botonVaciar = document.getElementById('btn-vaciar');
 
   lista.addEventListener('click', alPulsarLista);
 
-  detalle.addEventListener('click', (evento) => 
-  {
+  detalle.addEventListener('click', (evento) => {
     const boton = evento.target.closest('button[data-accion]');
     if (!boton) return;
 

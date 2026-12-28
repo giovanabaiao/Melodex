@@ -1,52 +1,52 @@
 import { ColeccionStorage } from "./coleccionStorage.js";
-import { escapeHTML} from "./item.js";
+import { escapeHTML } from "./item.js";
 
 //Lista comleta de itens guardados que se rellena al inicializar
-let items=[];
+let items = [];
 //Item que se esta enseñando en el panel de detalle
-let itemSeleccionado=null;
+let itemSeleccionado = null;
 
 //ISSUE #8-> ----------------------------------------------------------
 
 //Dibujar las tarjetas de la lista que recibe
 
-function pintarLista(lista){
+function pintarLista(lista) {
     const contenedor = document.getElementById('lista-coleccion');
     //Si no hay ningun item, se muestra un mensaje
-    if(items.length===0){
+    if (items.length === 0) {
         contenedor.innerHTML = '<p> Todavía no has guardado ningún item.</p>';
         return;
     }
 
     //Si hay items, se dibujan
-    if (lista.length===0){
-        contenedor.innerHTML='<p> No hay items que coincidan con la búsqueda.</p>';
-    return;
+    if (lista.length === 0) {
+        contenedor.innerHTML = '<p> No hay items que coincidan con la búsqueda.</p>';
+        return;
     }
 
     //Converter cada item en su HTML y unirlos en un solo string
-    contenedor.innerHTML=lista.map(item => item.toHTML()).join('');
+    contenedor.innerHTML = lista.map(item => item.toHTML()).join('');
 
     //Si hay algun item seleccionado, se resalta en la lista
-    if(itemSeleccionado){
+    if (itemSeleccionado) {
         const tarjeta = contenedor.querySelector(
             `[data-id="${CSS.escape(String(itemSeleccionado.id))}"]`
         );
-        if(tarjeta){
+        if (tarjeta) {
             tarjeta.classList.add('seleccionado');
         }
     }
 }
 
 //Rellena el panel de la derecha con las propiedades del item elegido
-function mostrarDetalle(item){
-    itemSeleccionado= item;
-    const detalle= document.getElementById('detalle-coleccion'); //panel de detalle
-    detalle.innerHTML= item.toDetalleHTML(); //panel completo
+function mostrarDetalle(item) {
+    itemSeleccionado = item;
+    const detalle = document.getElementById('detalle-coleccion'); //panel de detalle
+    detalle.innerHTML = item.toDetalleHTML(); //panel completo
 
     //toDetalleHTML() incluye un boton de guardar pensado para el buscador, pero aqui no se usa
     const botonGuardar = detalle.querySelector('#btn-guardar');
-    if(botonGuardar){
+    if (botonGuardar) {
         botonGuardar.remove(); //lo quitamos para no confundir al usuario
     }
 
@@ -57,13 +57,13 @@ function mostrarDetalle(item){
 }
 
 //Se ejecuta al hacer click dentro de la lista
-function alPulsarLista(evento){
+function alPulsarLista(evento) {
     //sube desde elemento pulsado hasta su tarjeta
     const tarjeta = evento.target.closest('.item-card');
     if (!tarjeta) return; //Caso pulsado fuerda de la tarjeta, no se hace nada
 
     //busca aquele item cuyo id coincide con el data id de la tarjeta (como texto)
-    const item= items.find(i => String(i.id) === tarjeta.dataset.id);
+    const item = items.find(i => String(i.id) === tarjeta.dataset.id);
     if (!item) return; //Se no lo encuentra, sale
 
     //Quitamos el resalte de todas las tarjetas
@@ -79,7 +79,7 @@ function alPulsarLista(evento){
 
 // Los controles están declarados en templates/coleccion.html.
 // Aquí solo se conectan los eventos.
-function conectarControles(){
+function conectarControles() {
     const controles = document.getElementById('controles-coleccion');
 
     controles.addEventListener('input', actualizarVista);
@@ -87,7 +87,7 @@ function conectarControles(){
 }
 
 //rellena el select de género con los géneros que existen en la colección
-function actualizarGeneros(){
+function actualizarGeneros() {
     const select = document.getElementById('filtro-genero');
     const seleccionado = select.value; //guardamos la elección para no perderla
 
@@ -106,9 +106,9 @@ function actualizarGeneros(){
 }
 
 //Devolvemos solo los items que cumplen los filtros
-function filtrar(lista){
+function filtrar(lista) {
     //leemos el valor actual de cada control
-    const texto= document.getElementById('filtro-texto').value.trim().toLowerCase();
+    const texto = document.getElementById('filtro-texto').value.trim().toLowerCase();
     const genero = document.getElementById('filtro-genero').value;
     const minimo = Number(document.getElementById('filtro-valoracion').value);
 
@@ -122,7 +122,7 @@ function filtrar(lista){
         //genero vacio="todos"
         const coincideGenero = genero === '' || item.genre === genero;
         //Un item sin valorar cuenta como 0
-        const coincideValoracion = (item.valoracion ?? 0) >=minimo;
+        const coincideValoracion = (item.valoracion ?? 0) >= minimo;
 
         //Solo pasa el item si cumple los 3 filtros a la vez
         return coincideTexto && coincideGenero && coincideValoracion;
@@ -131,40 +131,51 @@ function filtrar(lista){
 
 // ISSUE #10 -----------------------------------------------------------------
 //Devuelve una copia ordenada segun el select
-function ordenar(lista){
-    const[campo, sentido] = document.getElementById('orden-coleccion').value.split('-');
+function ordenar(lista) {
+    const [campo, sentido] = document.getElementById('orden-coleccion').value.split('-');
     const factor = sentido === 'asc' ? 1 : -1;
 
     return [...lista].sort((a, b) => {
-        if (campo === 'titulo'){
-            return a.title.localeCompare(b.title, 'es')*factor;
+        if (campo === 'titulo') {
+            return a.title.localeCompare(b.title, 'es') * factor;
         }
-        if (campo === 'valoracion'){
+        if (campo === 'valoracion') {
             return ((a.valoracion ?? 0) - (b.valoracion ?? 0)) * factor;
         }
 
-        return (new Date(a.fechaGuardado)- new Date(b.fechaGuardado))*factor;
+        return (new Date(a.fechaGuardado) - new Date(b.fechaGuardado)) * factor;
     });
 }
 
 // Coordinacion --------------------
 
 //Primero aplico el filtro y despues la ordenación
-function actualizarVista(){
+function actualizarVista() {
     pintarLista(ordenar(filtrar(items)));
 }
 
-//Vuelve a leer el localStorage para ver canciones guardadas en el buscador sin pulsar F5
-function recargarColeccion(){
-    items = ColeccionStorage.obtenerComoItems();
+// Vuelve a consultar la colección al abrir la sección.
+async function recargarColeccion() {
+    const lista = document.getElementById('lista-coleccion');
+    const detalle = document.getElementById('detalle-coleccion');
+
     itemSeleccionado = null;
-    document.getElementById('detalle-coleccion').innerHTML = '<p>Selecciona un item para ver sus propiedades.</p>';
-    actualizarGeneros();
-    actualizarVista();
+    detalle.innerHTML = '<p>Selecciona un item para ver sus propiedades.</p>';
+
+    try {
+        items = await ColeccionStorage.obtenerComoItems();
+        actualizarGeneros();
+        actualizarVista();
+    } catch (error) {
+        items = [];
+        actualizarGeneros();
+        lista.textContent = 'No se pudo cargar la colección.';
+        console.error(error);
+    }
 }
 
 //Conectar filtros y orden y despues cargar los items y pintar la lista por primera vez
-export function inicializarColeccion(){
+export function inicializarColeccion() {
     conectarControles();
 
     recargarColeccion();
@@ -172,6 +183,6 @@ export function inicializarColeccion(){
     //Solo 1 listener para todas las tarjetas
     document.getElementById('lista-coleccion').addEventListener('click', alPulsarLista);
 
-    //Cada vez que se pulsa MI COLECCION en el menu, se vuelve a leer el localStorage
+    // Al abrir Mi colección, se vuelven a consultar los datos en la API.
     document.querySelector('#menu-principal button[data-seccion="coleccion"]').addEventListener('click', recargarColeccion);
 }

@@ -1,64 +1,40 @@
-// Gestión de la colección guardada en localStorage.
-// leer la colección y guardar nuevos items sin duplicados.
-// reconstruir instancias de Item y actualizar su valoración y comentario.
-// eliminar un item o vaciar toda la colección.
-// convertir los datos con JSON.stringify() y JSON.parse().
-import {Item} from "./item.js";
+import { adaptarItem, solicitarColeccion } from "./api.js";
+import { Item } from "./item.js";
 
-const CLAVE_COLECCION = "coleccion";
-export class ColeccionStorage{
+// Consulta y modifica la colección del usuario mediante la API.
+export class ColeccionStorage {
+    static async obtenerComoItems() {
+        const entradas = await solicitarColeccion();
 
-    static obtenerTodos(){
-        const datos = localStorage.getItem(CLAVE_COLECCION);
-        if(datos === null){
-            return [];
-        }
-        try{
-            const coleccion = JSON.parse(datos);
-            if(Array.isArray(coleccion)){
-                return coleccion;
-            }
-            return [];
-        } catch(error){
-            return [];
-        }    
+        return entradas
+            .filter(entrada => entrada.item)
+            .map(entrada => {
+                const item = new Item(adaptarItem(entrada.item));
+
+                // Identificador de la entrada, distinto del ID de la canción.
+                item.coleccionId = entrada._id;
+                item.valoracion = entrada.valoracion;
+                item.comentario = entrada.comentario ?? "";
+                item.fechaGuardado = entrada.fechaGuardado ?? null;
+
+                return item;
+            });
     }
 
-    static guardar(item){
-        const datos = ColeccionStorage.obtenerTodos();
-        const repetido = datos.some(cancion => cancion.id === item.id);
-        if(repetido){
-            return false;
-        }
-        datos.push(item.toStorageObject());
-        localStorage.setItem(CLAVE_COLECCION, JSON.stringify(datos));
-        return true;
+    static actualizar(coleccionId, cambios) {
+        return solicitarColeccion(`/${encodeURIComponent(coleccionId)}`, {
+            method: "PATCH",
+            datos: cambios
+        });
     }
 
-    static obtenerComoItems(){
-        const datos = ColeccionStorage.obtenerTodos();
-        return datos.map(cancion => Item.fromStorageObject(cancion));
+    static eliminar(coleccionId) {
+        return solicitarColeccion(`/${encodeURIComponent(coleccionId)}`, {
+            method: "DELETE"
+        });
     }
 
-    static eliminar(id){
-        const datos = ColeccionStorage.obtenerTodos();
-        const canciones = datos.filter(cancion => String(cancion.id) !== String(id));
-        localStorage.setItem(CLAVE_COLECCION, JSON.stringify(canciones));
-    }
-
-    static actualizar(item)
-    {
-            const datos = ColeccionStorage.obtenerTodos();
-            const indice = datos.findIndex(cancion => String(cancion.id) === String(item.id));
-            if(indice === -1){
-                return false;
-            }
-            datos[indice] = item.toStorageObject();
-            localStorage.setItem(CLAVE_COLECCION, JSON.stringify(datos));
-            return true;
-    }
-
-    static vaciar(){
-        localStorage.removeItem(CLAVE_COLECCION);
+    static vaciar() {
+        return solicitarColeccion("", { method: "DELETE" });
     }
 }

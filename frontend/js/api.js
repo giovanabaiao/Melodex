@@ -1,7 +1,7 @@
 const API_ITEMS_URL = '/api/items';
 
 // Adapta el formato normalizado del servidor al formato que espera Item.
-function adaptarItem(datos) {
+export function adaptarItem(datos) {
   const imagen = datos.imagen || '/images/sin-portada.svg';
 
   return {
@@ -85,4 +85,34 @@ export async function obtenerCancionAleatoria() {
   const indice = Math.floor(Math.random() * items.length);
 
   return adaptarItem(items[indice]);
+}
+
+// Envía una petición a la API de la colección del usuario autenticado.
+export async function solicitarColeccion(ruta = '', { method = 'GET', datos } = {}) {
+  const opciones = {
+    method,
+    headers: { Accept: 'application/json' }
+  };
+
+  if (datos !== undefined) {
+    opciones.headers['Content-Type'] = 'application/json';
+    opciones.body = JSON.stringify(datos);
+  }
+
+  const respuesta = await fetch(`/api/coleccion${ruta}`, opciones);
+  const contenido = await respuesta.json().catch(() => null);
+
+  if (respuesta.status === 401) {
+    window.location.assign('/login');
+  }
+
+  if (!respuesta.ok || !contenido) {
+    const error = new Error(
+      contenido?.message || 'No se pudo completar la operación en la colección.'
+    );
+    error.status = respuesta.status;
+    throw error;
+  }
+
+  return contenido.data;
 }
