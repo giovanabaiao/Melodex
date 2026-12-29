@@ -1,5 +1,5 @@
 const session = require('express-session');
-const MongoStore = require('connect-mongo');
+const MongoStore = require('connect-mongo').default;
 const config = require('./index');
 
 // Configuración de las sesiones almacenadas en MongoDB
