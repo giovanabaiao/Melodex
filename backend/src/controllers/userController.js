@@ -13,6 +13,20 @@ function crearError(mensaje, status) {
   return error;
 }
 
+// Impide eliminar o cambiar el rol del único administrador.
+async function comprobarQueQuedaOtroAdmin(usuario) {
+  if (usuario.rol !== 'admin') return;
+
+  const otroAdmin = await User.exists({
+    rol: 'admin',
+    _id: { $ne: usuario._id }
+  });
+
+  if (!otroAdmin) {
+    throw crearError('Debe quedar al menos un administrador', 409);
+  }
+}
+
 function errorEmailDuplicado(error) {
   if (error.code === 11000) {
     return crearError('El correo electrónico ya está registrado', 409);
@@ -117,6 +131,16 @@ async function editarUsuario(req, res, next) {
   try {
     const { nombre, apellido, email, password, rol } = req.body;
 
+    if (rol === 'user') {
+      const usuario = await User.findById(req.params.id).select('rol');
+
+      if (!usuario) {
+        throw crearError('Usuario no encontrado', 404);
+      }
+
+      await comprobarQueQuedaOtroAdmin(usuario);
+    }
+
     const cambios = { nombre, apellido, email, rol };
 
     if (password !== undefined) {
@@ -148,17 +172,19 @@ async function editarUsuario(req, res, next) {
 
 async function eliminarUsuario(req, res, next) {
   try {
-    const eliminado = await User.findByIdAndDelete(req.params.id);
+    const usuario = await User.findById(req.params.id).select('rol');
 
-    if (!eliminado) {
+    if (!usuario) {
       throw crearError('Usuario no encontrado', 404);
     }
 
-    return success(
-      res,
-      null,
-      'Usuario eliminado correctamente'
-    );
+    await comprobarQueQuedaOtroAdmin(usuario);
+
+    // Eliminamos las entradas de la colección, no las canciones del catálogo.
+    await UserItem.deleteMany({ user: usuario._id });
+    await User.deleteOne({ _id: usuario._id });
+
+    return success(res, null, 'Usuario eliminado correctamente');
   } catch (error) {
     next(error);
   }
