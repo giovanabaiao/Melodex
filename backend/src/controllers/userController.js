@@ -180,11 +180,16 @@ async function eliminarUsuario(req, res, next) {
 
     await comprobarQueQuedaOtroAdmin(usuario);
 
-    // Eliminamos las entradas de la colección, no las canciones del catálogo.
+    if (usuario._id.toString() === req.session.userId.toString()) {
+      throw crearError('No puedes eliminar tu propia cuenta de administrador', 409);
+    }
+
     await UserItem.deleteMany({ user: usuario._id });
+
     await User.deleteOne({ _id: usuario._id });
 
     return success(res, null, 'Usuario eliminado correctamente');
+
   } catch (error) {
     next(error);
   }
