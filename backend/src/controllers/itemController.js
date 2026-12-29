@@ -2,7 +2,7 @@ const Item = require('../models/Item');
 const { success } = require('../utils/response');
 const guardarImagenItem = require('../services/guardarImagenItem');
 const eliminarImagenSinReferencias = require('../services/itemImageCleanup');
-
+const UserItem = require('../models/UserItem');
 
 const camposTexto = [
   'title',
@@ -254,9 +254,56 @@ async function actualizarItem(req, res, next) {
   }
 }
 
+
+/* Eliminamos una canción, sus referencias y su imagen */
+async function eliminarItem(req, res, next) {
+  try {
+
+    const item = await Item.findById(req.params.id);
+
+    if (!item) {
+      const error = new Error('Item no encontrado');
+      error.status = 404;
+      throw error;
+    }
+
+    await UserItem.deleteMany({
+      item: item._id
+    });
+
+    const eliminado = await Item.findByIdAndDelete(item._id);
+
+    if (!eliminado) {
+      const error = new Error('Item no encontrado');
+      error.status = 404;
+      throw error;
+    }
+
+    await UserItem.deleteMany({
+      item: item._id
+    });
+
+    let mensaje = 'Item eliminado correctamente';
+
+    try {
+      await eliminarImagenSinReferencias(eliminado.imagen);
+    } catch (error) {
+      console.error('Error al eliminar la imagen:', error);
+      mensaje += ', pero no se pudo eliminar la imagen';
+    }
+
+    return success(res, null, mensaje);
+
+  } catch (error) {
+    next(error);
+  }
+}
+
+
 module.exports = {
   obtenerItems,
   obtenerItemPorId,
   reemplazarItem,
-  actualizarItem
+  actualizarItem,
+  eliminarItem
 };

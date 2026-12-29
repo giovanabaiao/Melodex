@@ -6,7 +6,8 @@ const {
   obtenerItems,
   obtenerItemPorId,
   reemplazarItem,
-  actualizarItem
+  actualizarItem,
+  eliminarItem
 } = require('../controllers/itemController');
 
 const {
@@ -15,6 +16,7 @@ const {
   validatePutItem,
   validatePatchItem
 } = require('../validators/itemValidators');
+
 
 const router = express.Router();
 
@@ -46,5 +48,13 @@ router.patch(
   validatePatchItem,
   actualizarItem
 );
+
+router.delete(
+  '/:id',
+  requireAdmin,
+  validateItemId,
+  eliminarItem
+);
+
 
 module.exports = router;
