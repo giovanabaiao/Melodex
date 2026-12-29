@@ -97,6 +97,12 @@ async function guardarItem(req, res, next) {
       .populate('item', camposItem)
       .lean();
 
+    /* Evitamos conservar referencias a canciones eliminadas durante el guardado */
+    if (!guardado?.item) {
+      await UserItem.deleteOne({ _id: nuevo._id });
+      throw crearError('Item no encontrado', 404);
+    }
+
     return success(
       res,
       guardado,
