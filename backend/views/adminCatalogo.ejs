@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión del catálogo · Melodex</title>
+</head>
+
+<body>
+    <main>
+        <h1>Gestión del catálogo</h1>
+        <p><a href="/admin">Volver a la administración de usuarios</a></p>
+
+        <form id="form-buscar-catalogo">
+            <label for="buscar-catalogo">Buscar canción</label>
+            <input id="buscar-catalogo" type="search" maxlength="200">
+            <button type="submit">Buscar</button>
+        </form>
+
+        <h2>Canciones del catálogo</h2>
+        <p id="estado-catalogo" role="status"></p>
+        <ul id="lista-catalogo"></ul>
+
+        <section aria-labelledby="titulo-crear-cancion">
+            <h2 id="titulo-crear-cancion">Crear canción</h2>
+
+            <form id="form-crear-cancion" method="post" enctype="multipart/form-data">
+                <label for="crear-titulo">Título</label>
+                <input id="crear-titulo" name="title" maxlength="200" required>
+
+                <label for="crear-artista">Artista</label>
+                <input id="crear-artista" name="nombreArtista" maxlength="200" required>
+
+                <label for="crear-duracion">Duración en segundos</label>
+                <input id="crear-duracion" name="duration" type="number" min="0" step="any" required>
+
+                <label for="crear-genero">Género (opcional)</label>
+                <input id="crear-genero" name="genre" maxlength="100">
+
+                <label for="crear-mood">Mood (opcional)</label>
+                <input id="crear-mood" name="mood" maxlength="100">
+
+                <label for="crear-fecha">Fecha de publicación (opcional)</label>
+                <input id="crear-fecha" name="releaseDate" type="date">
+
+                <label for="crear-descripcion">Descripción (opcional)</label>
+                <textarea id="crear-descripcion" name="description" rows="3" maxlength="5000"></textarea>
+
+                <label for="crear-imagen">Portada (JPG, PNG o WebP; máximo 5 MB)</label>
+                <input id="crear-imagen" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" required>
+
+                <button type="submit">Crear canción</button>
+            </form>
+
+            <p id="estado-crear-cancion" role="status"></p>
+        </section>
+
+        <section id="panel-editar-cancion" hidden aria-labelledby="titulo-editar-cancion">
+            <h2 id="titulo-editar-cancion">Editar canción</h2>
+
+            <form id="form-editar-cancion" method="post" enctype="multipart/form-data">
+                <label for="editar-titulo">Título</label>
+                <input id="editar-titulo" name="title" maxlength="200" required>
+
+                <label for="editar-artista">Artista</label>
+                <input id="editar-artista" name="nombreArtista" maxlength="200" required>
+
+                <label for="editar-duracion">Duración en segundos</label>
+                <input id="editar-duracion" name="duration" type="number" min="0" step="any" required>
+
+                <label for="editar-genero">Género</label>
+                <input id="editar-genero" name="genre" maxlength="100">
+
+                <label for="editar-mood">Mood</label>
+                <input id="editar-mood" name="mood" maxlength="100">
+
+                <label for="editar-fecha">Fecha de publicación</label>
+                <input id="editar-fecha" name="releaseDate" type="date">
+
+                <label for="editar-descripcion">Descripción</label>
+                <textarea id="editar-descripcion" name="description" rows="3" maxlength="5000"></textarea>
+
+                <label for="editar-imagen">Nueva portada (opcional)</label>
+                <input id="editar-imagen" name="imagen" type="file" accept="image/jpeg,image/png,image/webp">
+
+                <button type="submit">Guardar cambios</button>
+            </form>
+
+            <p id="estado-editar-cancion" role="status"></p>
+        </section>
+    </main>
+
+    <script src="/js/adminCatalogo.js" defer></script>
+</body>
+
+</html>
