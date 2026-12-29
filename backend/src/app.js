@@ -89,6 +89,11 @@ app.get('/admin', (req, res) => {
     res.render('admin');
 });
 
+// Renderiza el panel de gestión del catálogo.
+app.get('/admin/catalogo', (req, res) => {
+    res.render('adminCatalogo');
+});
+
 app.use('/api/admin', requireAdmin);
 
 app.get('/api/health', (req, res) => {
