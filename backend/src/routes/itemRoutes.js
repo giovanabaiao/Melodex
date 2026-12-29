@@ -3,6 +3,7 @@ const requireAdmin = require('../middleware/requireAdmin');
 const uploadItemImage = require('../middleware/uploadItemImage');
 
 const {
+  crearItem,
   obtenerItems,
   obtenerItemPorId,
   reemplazarItem,
@@ -14,9 +15,9 @@ const {
   validateItemId,
   validateItemsQuery,
   validatePutItem,
-  validatePatchItem
+  validatePatchItem,
+  validatePostItem
 } = require('../validators/itemValidators');
-
 
 const router = express.Router();
 
@@ -24,6 +25,14 @@ router.get(
   '/',
   validateItemsQuery,
   obtenerItems
+);
+
+router.post(
+  '/',
+  requireAdmin,
+  uploadItemImage,
+  validatePostItem,
+  crearItem
 );
 
 router.get(
