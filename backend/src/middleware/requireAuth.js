@@ -1,15 +1,31 @@
-function requireAuth(req, res, next) {
+const User = require('../models/User');
 
-    // Comprobamos si existe un usuario autenticado
-    if (!req.session || !req.session.userId) {
-        const error = new Error('Usuario no autenticado');
-        error.status = 401;
+function errorNoAutenticado() {
+    const error = new Error('Usuario no autenticado');
+    error.status = 401;
+    return error;
+}
 
-        return next(error);
+async function requireAuth(req, res, next) {
+    const userId = req.session?.userId;
+
+    if (!userId) {
+        return next(errorNoAutenticado());
     }
 
-    // El usuario tiene una sesión válida
-    next();
+    // Una sesión no es válida si la cuenta ya no existe.
+    const usuario = await User.exists({ _id: userId });
+
+    if (usuario) {
+        return next();
+    }
+
+    req.session.destroy((error) => {
+        if (error) return next(error);
+
+        res.clearCookie('melodex.sid');
+        return next(errorNoAutenticado());
+    });
 }
 
 module.exports = requireAuth;
