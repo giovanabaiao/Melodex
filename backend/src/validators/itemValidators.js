@@ -193,6 +193,23 @@ const validatePutItem = [
   validate
 ];
 
+function validarImagenCreacion(req, res, next) {
+  if (!req.file) {
+    const error = new Error('La imagen es obligatoria');
+    error.status = 400;
+    return next(error);
+  }
+
+  next();
+}
+
+const validatePostItem = [
+  validarImagenCreacion,
+  validarCamposActualizacion,
+  ...reglasActualizarItem(false),
+  validate
+];
+
 const validatePatchItem = [
   validarCamposActualizacion,
   ...reglasActualizarItem(true),
@@ -204,5 +221,6 @@ module.exports = {
   validateItemId,
   validateItemsQuery,
   validatePutItem,
-  validatePatchItem
+  validatePatchItem,
+  validatePostItem
 };
