@@ -88,7 +88,7 @@ ADMIN_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA
 |---|---|
 | `SESSION_SECRET` | Secreto largo y único para las sesiones. |
 | `ADMIN_EMAIL` | Correo del administrador inicial. |
-| `ADMIN_PASSWORD` | Contraseña del administrador inicial. |
+| `ADMIN_PASSWORD` | Contraseña del administrador inicial: al menos 12 caracteres y como máximo 72 bytes en UTF-8. |
 | `PORT` | Compose fija el puerto de Express en `3000`. |
 | `NODE_ENV` | Compose fija el entorno en `production`. |
 | `MONGODB_URI` | Compose usa `mongodb://mongo:27017/melodex`. |

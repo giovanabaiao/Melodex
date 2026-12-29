@@ -7,6 +7,7 @@ const coleccionRoutes = require('./routes/coleccionRoutes');
 
 const session = require('./config/session');
 const requireAuth = require('./middleware/requireAuth');
+const requireAdmin = require('./middleware/requireAdmin');
 
 const requestLogger = require('./middleware/requestLogger');
 const notFound = require('./middleware/notFound');
@@ -78,6 +79,10 @@ app.use('/api/auth', authRoutes);
 
 // Protegemos las demás rutas de la API
 app.use('/api', requireAuth);
+
+// Protegemos las rutas administrativas
+app.use('/admin', requireAdmin);
+app.use('/api/admin', requireAdmin);
 
 app.get('/api/health', (req, res) => {
     success(
