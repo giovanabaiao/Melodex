@@ -3,6 +3,7 @@ const { success } = require('../utils/response');
 const guardarImagenItem = require('../services/guardarImagenItem');
 const eliminarImagenSinReferencias = require('../services/itemImageCleanup');
 const UserItem = require('../models/UserItem');
+const crypto = require('crypto');
 
 const camposTexto = [
   'title',
@@ -294,8 +295,51 @@ async function eliminarItem(req, res, next) {
   }
 }
 
+async function crearItem(req, res, next) {
+
+  let imagenNueva;
+
+  try {
+    imagenNueva = await guardarImagenItem(req.file);
+
+    const item = await Item.create({
+      apiId: crypto.randomUUID(),
+      title: req.body.title,
+      nombreArtista: req.body.nombreArtista,
+      imagen: imagenNueva,
+      duration: req.body.duration,
+      genre: req.body.genre ?? null,
+      mood: req.body.mood ?? null,
+      releaseDate: req.body.releaseDate ?? null,
+      description: req.body.description ?? null
+    });
+
+    const creado = await Item
+      .findById(item._id)
+      .select('-__v')
+      .lean();
+
+    return success(
+      res,
+      creado,
+      'Item creado correctamente',
+      201
+    );
+  } catch (error) {
+    if (imagenNueva) {
+      try {
+        await eliminarImagenSinReferencias(imagenNueva);
+      } catch (errorImagen) {
+        console.error('Error al limpiar la imagen nueva:', errorImagen);
+      }
+    }
+
+    next(error);
+  }
+}
 
 module.exports = {
+  crearItem,
   obtenerItems,
   obtenerItemPorId,
   reemplazarItem,
