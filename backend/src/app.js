@@ -83,6 +83,12 @@ app.use('/api', requireAuth);
 
 // Protegemos las rutas administrativas
 app.use('/admin', requireAdmin);
+
+// Renderiza el panel; las operaciones se realizan mediante la API REST.
+app.get('/admin', (req, res) => {
+    res.render('admin');
+});
+
 app.use('/api/admin', requireAdmin);
 
 app.get('/api/health', (req, res) => {

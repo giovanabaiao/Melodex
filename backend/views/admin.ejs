@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administración de usuarios · Melodex</title>
+</head>
+
+<body>
+    <main class="panel">
+        <h1>Administración de usuarios</h1>
+        <p><a href="/">Volver a Melodex</a></p>
+
+        <form id="filtros-usuarios">
+            <label for="buscar-usuario">Buscar por nombre, apellido o correo</label>
+            <input id="buscar-usuario" name="q" type="search" maxlength="200">
+
+            <label for="filtro-rol">Rol</label>
+            <select id="filtro-rol" name="rol">
+                <option value="">Todos</option>
+                <option value="user">Usuario</option>
+                <option value="admin">Administrador</option>
+            </select>
+
+            <button type="submit">Buscar</button>
+        </form>
+
+        <h2>Listado de usuarios</h2>
+        <p id="estado-usuarios" role="status"></p>
+        <ul id="lista-usuarios"></ul>
+
+        <section aria-labelledby="titulo-crear">
+            <h2 id="titulo-crear">Crear usuario</h2>
+
+            <form id="form-crear-usuario" method="post">
+                <label for="crear-nombre">Nombre</label>
+                <input id="crear-nombre" name="nombre" maxlength="100" required>
+
+                <label for="crear-apellido">Apellido</label>
+                <input id="crear-apellido" name="apellido" maxlength="100" required>
+
+                <label for="crear-email">Correo electrónico</label>
+                <input id="crear-email" name="email" type="email" maxlength="254" required>
+
+                <label for="crear-password">Contraseña (mínimo 12 caracteres)</label>
+                <input id="crear-password" name="password" type="password" minlength="12" autocomplete="new-password"
+                    required>
+
+                <label for="crear-rol">Rol</label>
+                <select id="crear-rol" name="rol" required>
+                    <option value="user">Usuario</option>
+                    <option value="admin">Administrador</option>
+                </select>
+
+                <button type="submit">Crear usuario</button>
+            </form>
+
+            <p id="estado-crear-usuario" role="status"></p>
+        </section>
+
+        <section id="panel-editar-usuario" aria-labelledby="titulo-editar" hidden>
+            <h2 id="titulo-editar">Editar usuario</h2>
+
+            <form id="form-editar-usuario" method="post">
+                <label for="editar-nombre">Nombre</label>
+                <input id="editar-nombre" name="nombre" maxlength="100" required>
+
+                <label for="editar-apellido">Apellido</label>
+                <input id="editar-apellido" name="apellido" maxlength="100" required>
+
+                <label for="editar-email">Correo electrónico</label>
+                <input id="editar-email" name="email" type="email" maxlength="254" required>
+
+                <label for="editar-rol">Rol</label>
+                <select id="editar-rol" name="rol" required>
+                    <option value="user">Usuario</option>
+                    <option value="admin">Administrador</option>
+                </select>
+
+                <label for="editar-password">Nueva contraseña (opcional)</label>
+                <input id="editar-password" name="password" type="password" minlength="12" autocomplete="new-password">
+
+                <button type="submit">Guardar cambios</button>
+            </form>
+
+            <p id="estado-editar-usuario" role="status"></p>
+        </section>
+
+        <section id="panel-coleccion-usuario" aria-labelledby="titulo-coleccion-usuario" hidden>
+            <h2 id="titulo-coleccion-usuario">Colección del usuario</h2>
+            <p id="estado-coleccion-usuario" role="status"></p>
+            <ul id="lista-coleccion-usuario"></ul>
+        </section>
+    </main>
+
+    <script src="/js/adminUsuarios.js" defer></script>
+</body>
+
+</html>
