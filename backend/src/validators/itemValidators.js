@@ -176,7 +176,18 @@ function validarCamposActualizacion(req, res, next) {
 }
 
 
+function validarImagenObligatoria(req, res, next) {
+  if (!req.file) {
+    const error = new Error('La imagen es obligatoria en PUT');
+    error.status = 400;
+    return next(error);
+  }
+
+  next();
+}
+
 const validatePutItem = [
+  validarImagenObligatoria,
   validarCamposActualizacion,
   ...reglasActualizarItem(false),
   validate

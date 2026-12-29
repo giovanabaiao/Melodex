@@ -132,7 +132,7 @@ async function obtenerItemPorId(req, res, next) {
   }
 }
 
-/* Reemplazamos los datos editables y, opcionalmente, la imagen */
+/* Reemplazamos los datos editables y la imagen de una canción */
 async function reemplazarItem(req, res, next) {
 
   let imagenNueva;
@@ -161,17 +161,15 @@ async function reemplazarItem(req, res, next) {
       description: req.body.description ?? null
     };
 
-    const filtro = { _id: req.params.id };
+    /* Guardamos la nueva imagen obligatoria */
+    imagenNueva = await guardarImagenItem(req.file);
+    datos.imagen = imagenNueva;
 
-    /* Si se recibe una imagen, guardamos el nuevo archivo */
-    if (req.file) {
-      imagenNueva = await guardarImagenItem(req.file);
-
-      datos.imagen = imagenNueva;
-
-      /* Evitamos sustituir una imagen modificada por otra petición */
-      filtro.imagen = itemAnterior.imagen;
-    }
+    /* Evitamos sustituir una imagen modificada por otra petición */
+    const filtro = {
+      _id: req.params.id,
+      imagen: itemAnterior.imagen
+    };
 
     /* Actualizamos el documento en MongoDB */
     const item = await Item.findOneAndUpdate(
@@ -259,30 +257,27 @@ async function actualizarItem(req, res, next) {
 async function eliminarItem(req, res, next) {
   try {
 
-    const item = await Item.findById(req.params.id);
-
-    if (!item) {
-      const error = new Error('Item no encontrado');
-      error.status = 404;
-      throw error;
-    }
-
-    await UserItem.deleteMany({
-      item: item._id
-    });
-
-    const eliminado = await Item.findByIdAndDelete(item._id);
+    /* Eliminamos primero la canción del catálogo */
+    const eliminado = await Item.findByIdAndDelete(req.params.id);
 
     if (!eliminado) {
+
+      /* Limpiamos posibles referencias pendientes de una eliminación anterior */
+      await UserItem.deleteMany({
+        item: req.params.id
+      });
+
       const error = new Error('Item no encontrado');
       error.status = 404;
       throw error;
     }
 
+    /* Eliminamos las referencias tras confirmar el borrado de la canción */
     await UserItem.deleteMany({
-      item: item._id
+      item: eliminado._id
     });
 
+    /* Eliminamos la imagen si ninguna otra canción la utiliza */
     let mensaje = 'Item eliminado correctamente';
 
     try {
