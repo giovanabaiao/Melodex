@@ -127,13 +127,13 @@ Docker Compose lee `backend/.env`. En un clon nuevo, créalo a partir de la plan
 **macOS / Linux:**
 
 ```bash
-cp backend/.env.example backend/.env
+if [ ! -f backend/.env ]; then cp backend/.env.example backend/.env; fi
 ```
 
 **PowerShell (Windows):**
 
 ```powershell
-Copy-Item backend/.env.example backend/.env
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
 ```
 
 Abre `backend/.env` y completa estas tres variables. Sustituye los marcadores por tus propios valores.
@@ -216,7 +216,7 @@ Para contar los archivos del volumen de imágenes:
 docker compose exec -T app sh -c "find /app/backend/public/images -type f | wc -l"
 ```
 
-El resultado debe ser mayor que `0`. No tiene por qué coincidir con el número de canciones: algunas utilizan una portada por defecto.
+El resultado debe ser mayor que `0`. No tiene por qué coincidir con el número de canciones: 20 de las 100 canciones del catálogo inicial usan la misma portada predeterminada (`sin-portada.svg`).
 
 Para comprobar que se conservan los datos, anota el número de canciones y de archivos. Ejecuta `docker compose down` y después `docker compose up -d --wait`. Repite los dos recuentos: si no has modificado el catálogo ni las imágenes, deben coincidir con los anteriores. Abre de nuevo la aplicación para comprobar que las portadas siguen cargando.
 
@@ -266,7 +266,7 @@ Desde la raíz del proyecto, entra en `backend/` e instala las dependencias. Cop
 ```bash
 cd backend
 npm ci
-cp .env.example .env
+if [ ! -f .env ]; then cp .env.example .env; fi
 ```
 
 **PowerShell (Windows):**
@@ -274,7 +274,7 @@ cp .env.example .env
 ```powershell
 cd backend
 npm ci
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 ### 2. Completar las variables de entorno
