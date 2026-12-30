@@ -8,6 +8,7 @@ const formatosPermitidos = {
 
 const upload = multer({
     storage: multer.memoryStorage(),
+    preservePath: true,
 
     limits: {
         fileSize: 5 * 1024 * 1024,
@@ -18,6 +19,19 @@ const upload = multer({
     },
 
     fileFilter: (req, file, callback) => {
+        // Rechazamos nombres de archivo inseguros
+        const nombre = file.originalname;
+
+        if (
+            nombre.includes("..") ||
+            /[\\/:*?"<>|\x00-\x1F\x7F]/.test(nombre)
+        ) {
+            const error = new Error(
+                "Nombre de archivo no permitido"
+            );
+            error.status = 400;
+            return callback(error);
+        }
         if (!Object.hasOwn(formatosPermitidos, file.mimetype)) {
             const error = new Error(
                 "Solo se permiten imágenes JPG, PNG y WebP"
@@ -61,7 +75,7 @@ function uploadItemImage(req, res, next) {
 
         if (error) {
             if (error.code === "LIMIT_FILE_SIZE") {
-                error.status = 413;
+                error.status = 400;
                 error.message = "La imagen no puede superar los 5 MB";
             } else if (!error.status) {
                 error.status = 400;
