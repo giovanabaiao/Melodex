@@ -8,7 +8,8 @@
     "dev": "node --watch server.js",
     "scraping": "node ../database/scraping.js",
     "seed": "node ../database/seed.js",
-    "seed:users": "node ../database/seed.js --users"
+    "seed:users": "node ../database/seed.js --users",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -21,5 +22,10 @@
     "mongodb": "^7.10.1",
     "mongoose": "^9.13.2",
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "jest": "30.5.2",
+    "mongodb-memory-server-core": "^12.1.0",
+    "supertest": "^7.3.2"
   }
 }
