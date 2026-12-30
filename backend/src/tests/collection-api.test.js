@@ -1,4 +1,3 @@
-
 const request = require('supertest');
 const bcrypt = require('bcryptjs');
 const { obtenerApp } = require('./setup-api');
@@ -130,6 +129,63 @@ describe('API de la colección', () => {
         );
         expect(respuesta.body.data.map((elemento) => elemento.valoracion))
             .not.toContain(1);
+    });
+
+    test('GET combina la búsqueda, el género y la valoración mínima', async () => {
+        await Item.updateMany(
+            { _id: { $in: [cancion._id, otraCancion._id] } },
+            { $set: { genre: 'Pop' } }
+        );
+
+        await UserItem.create([
+            { user: usuario._id, item: cancion._id, valoracion: 3 },
+            { user: usuario._id, item: otraCancion._id, valoracion: 5 }
+        ]);
+
+        const filtros = { q: 'canción', genre: 'Pop', valoracionMin: 4 };
+
+        const respuesta = await agente
+            .get('/api/coleccion')
+            .query(filtros)
+            .expect(200);
+
+        expect(respuesta.body.data.map((elemento) => elemento.item._id))
+            .toEqual([otraCancion._id.toString()]);
+
+        for (const cambios of [{ q: 'sin coincidencias' }, { genre: 'Jazz' }]) {
+            const sinCoincidencias = await agente
+                .get('/api/coleccion')
+                .query({ ...filtros, ...cambios })
+                .expect(200);
+
+            expect(sinCoincidencias.body.data).toEqual([]);
+        }
+    });
+
+    test('GET ordena la colección por valoración en ambos sentidos', async () => {
+        await UserItem.create([
+            { user: usuario._id, item: cancion._id, valoracion: 3 },
+            { user: usuario._id, item: otraCancion._id, valoracion: 5 }
+        ]);
+
+        for (const [dir, esperado] of [['asc', [3, 5]], ['desc', [5, 3]]]) {
+            const respuesta = await agente
+                .get('/api/coleccion')
+                .query({ orden: 'valoracion', dir })
+                .expect(200);
+
+            expect(respuesta.body.data.map((elemento) => elemento.valoracion))
+                .toEqual(esperado);
+        }
+    });
+
+    test('GET rechaza un campo de ordenación no permitido', async () => {
+        const respuesta = await agente
+            .get('/api/coleccion')
+            .query({ orden: 'desconocido' })
+            .expect(400);
+
+        expect(respuesta.body.status).toBe('error');
     });
 
     test('PATCH edita la valoración y el comentario', async () => {
